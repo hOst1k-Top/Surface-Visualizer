@@ -9,6 +9,7 @@
         "CMAKE_BUILD_TYPE": "Debug"
       },
       "inherits": [
+        "Vcpkg",
         "Qt-Default"
       ]
     },
@@ -20,6 +21,7 @@
         "CMAKE_BUILD_TYPE": "Release"
       },
       "inherits": [
+        "Vcpkg",
         "Qt-Default"
       ]
     },
@@ -38,7 +40,7 @@
       "name": "6.7.3_msvc2022_64",
       "inherits": "Qt",
       "environment": {
-        "QTDIR": "D:/Qt/6.7.3/msvc2022_64"
+        "QTDIR": "C:/Qt/6.7.3/msvc2022_64"
       },
       "architecture": {
         "strategy": "external",
@@ -47,14 +49,24 @@
       "generator": "Ninja",
       "vendor": {
         "qt-project.org/Version": {
-          "checksum": "EYT/WMfI5I6XjwMhompN5y26bYg="
+          "checksum": "Fhdi8JDFBKI3huZFGfM2yc3gUT0="
         }
+      }
+    },
+    {
+      "hidden": true,
+      "name": "Vcpkg",
+      "environment": {
+        "VCPKG_ROOT": "C:/dev/vcpkg"
+      },
+      "cacheVariables": {
+        "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
       }
     }
   ],
   "vendor": {
     "qt-project.org/Presets": {
-      "checksum": "oXR/3b3+xGrKlSLdhJ+jnlrRf5U="
+      "checksum": "6VRFgvibE9m48QK9GQJUrUCvokg="
     }
   }
 }
