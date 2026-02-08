@@ -9,6 +9,15 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
+file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS "src/*.cpp")
+file(GLOB_RECURSE HEADERS_FILES CONFIGURE_DEPENDS "src/*.h")
+
+file(GLOB_RECURSE UI_FILES CONFIGURE_DEPENDS "src/*.ui")
+
+file(GLOB_RECURSE RESOURCES_FILES CONFIGURE_DEPENDS "resources/*.qrc")
+
+file(GLOB_RECURSE TRANSLATION_FILES CONFIGURE_DEPENDS "translations/*.ts")
+
 find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core)
 find_package(Qt${QT_VERSION_MAJOR}
     COMPONENTS
@@ -26,26 +35,6 @@ find_package(GDAL CONFIG REQUIRED)
 
 qt_standard_project_setup()
 qt_standard_project_setup(I18N_TRANSLATED_LANGUAGES ru)
-
-set(HEADERS_FILES
-    
-)
-
-set(PROJECT_SOURCES
-    src/main.cpp
-)
-
-set(UI_FILES
-    
-)
-
-set(RESOURCES_FILES
-    
-)
-
-set (TRANSLATION_FILES
-    
-)
 
 qt_add_executable(${PROJECT_NAME} ${PROJECT_SOURCES} ${HEADERS_FILES} ${RESOURCES_FILES} ${UI_FILES})
 
