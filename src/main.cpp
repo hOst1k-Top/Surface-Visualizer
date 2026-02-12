@@ -1,71 +1,63 @@
-#include <QApplication>
+#include "core/Logger.hpp"
+#include "core/GeoTiffReader.h"
+#include "core/ElevationData.h"
+#include <iostream>
+#include <QCoreApplication>
+#include <QDir>
+#include <QImage>
+#include "processing/TerrainRenderer.h"
 
-#include <Qt3DExtras/Qt3DWindow>
-#include <Qt3DCore/QEntity>
-#include <Qt3DCore/QTransform>
-
-#include <Qt3DRender/QCamera>
-#include <Qt3DRender/QDirectionalLight>
-
-#include <Qt3DExtras/qforwardrenderer.h>
-#include <Qt3DExtras/QOrbitCameraController>
-#include <Qt3DExtras/QPhongMaterial>
-#include <Qt3DExtras/QCuboidMesh>
-
-#include <QPropertyAnimation>
-
-int main(int argc, char** argv)
+int main(int argc, char* argv[])
 {
-    QApplication app(argc, argv);
+    QCoreApplication app(argc, argv);
 
-    auto* view = new Qt3DExtras::Qt3DWindow();
-    view->defaultFrameGraph()->setClearColor(QColor(30, 30, 30));
-    view->resize(800, 600);
-    view->show();
+    Core::Logging::Logger::init("terrain_app.log");
 
-    auto* rootEntity = new Qt3DCore::QEntity();
+#ifdef _DEBUG
+    spdlog::set_level(spdlog::level::debug);
+#else
+    spdlog::set_level(spdlog::level::info);
+#endif
 
-    auto* camera = view->camera();
-    camera->lens()->setPerspectiveProjection(45.0f, 16.f / 9.f, 0.1f, 1000.f);
-    camera->setPosition(QVector3D(0, 0, 10));
-    camera->setViewCenter(QVector3D(0, 0, 0));
+    try {
+        std::string filePath = "terrain.tif";
+        if (argc > 1)
+            filePath = argv[1];
 
-    auto* camController = new Qt3DExtras::QOrbitCameraController(rootEntity);
-    camController->setCamera(camera);
-    camController->setLinearSpeed(50.0f);
-    camController->setLookSpeed(180.0f);
-    camController->setZoomInLimit(2.0f);
+        Core::Data::GeoTiffReader reader(filePath);
+        auto elevData = reader.getElevationData();
 
-    auto* lightEntity = new Qt3DCore::QEntity(rootEntity);
-    auto* light = new Qt3DRender::QDirectionalLight(lightEntity);
-    light->setWorldDirection(QVector3D(-1, 1, -1));
-    light->setColor(Qt::white);
-    light->setIntensity(1.5f);
-    lightEntity->addComponent(light);
+        Processing::TerrainRenderer renderer;
 
-    auto* cubeEntity = new Qt3DCore::QEntity(rootEntity);
+        QDir().mkpath("output");
 
-    auto* cubeMesh = new Qt3DExtras::QCuboidMesh();
-    auto* cubeMaterial = new Qt3DExtras::QPhongMaterial();
-    cubeMaterial->setDiffuse(QColor(200, 80, 80));
+        auto saveImage = [](const QImage& img,
+            const QString& name)
+            {
+                img.save("output/" + name);
+            };
 
-    auto* cubeTransform = new Qt3DCore::QTransform();
-    cubeTransform->setScale(2.0f);
+        saveImage(
+            renderer.render(elevData,
+                Processing::RenderMode::ColorMap),
+            "colormap.png");
 
-    cubeEntity->addComponent(cubeMesh);
-    cubeEntity->addComponent(cubeMaterial);
-    cubeEntity->addComponent(cubeTransform);
+        saveImage(
+            renderer.render(elevData,
+                Processing::RenderMode::Hillshade),
+            "hillshade.png");
 
-    auto* anim = new QPropertyAnimation(cubeTransform);
-    anim->setTargetObject(cubeTransform);
-    anim->setPropertyName("rotationY");
-    anim->setStartValue(0.0f);
-    anim->setEndValue(360.0f);
-    anim->setDuration(5000);
-    anim->setLoopCount(-1);
-    anim->start();
+        saveImage(
+            renderer.render(elevData,
+                Processing::RenderMode::HillshadeColor),
+            "hillshade_color.png");
 
-    view->setRootEntity(rootEntity);
-
-    return app.exec();
+        spdlog::info("All render modes generated successfully.");
+        return 0;
+    }
+    catch (const std::exception& e) {
+        spdlog::critical("Fatal error: {}", e.what());
+        std::cerr << e.what() << std::endl;
+        return 1;
+    }
 }
