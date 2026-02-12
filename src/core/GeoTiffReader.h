@@ -6,6 +6,10 @@
 #include <vector>
 #include <string>
 #include <filesystem>
+#include "ElevationData.h"
+#include <gdal_priv.h>
+#include <spdlog/spdlog.h>
+#include <stdexcept>
 
 namespace Enums
 {

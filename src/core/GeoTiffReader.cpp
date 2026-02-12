@@ -1,10 +1,4 @@
-// GeoTiffReader.cpp
 #include "GeoTiffReader.h"
-#include "ElevationData.h"
-#include <gdal_priv.h>
-#include <spdlog/spdlog.h>
-#include <stdexcept>
-#include <filesystem>
 
 using namespace Core::Data;
 namespace fs = std::filesystem;
@@ -129,7 +123,6 @@ bool GeoTiffReader::read() {
 bool GeoTiffReader::readMetadata(GDALDataset* dataset) {
     if (!dataset) return false;
 
-    // Глобальные метаданные
     char** metadata = dataset->GetMetadata();
     std::vector<std::string> globalMetadata;
 
@@ -142,7 +135,6 @@ bool GeoTiffReader::readMetadata(GDALDataset* dataset) {
 
     m_metadata[Metadata::Global] = std::move(globalMetadata);
 
-    // Геотрансформация
     double geoTransform[6];
     if (dataset->GetGeoTransform(geoTransform) == CE_None) {
         m_geoTransform[GeoTransform::UpperLeftX] = geoTransform[0];
@@ -167,13 +159,11 @@ bool GeoTiffReader::readMetadata(GDALDataset* dataset) {
         return false;
     }
 
-    // Проекция
     const char* projection = dataset->GetProjectionRef();
     if (projection && strlen(projection) > 0) {
         spdlog::debug("Projection: {}", projection);
     }
 
-    // Метаданные band
     GDALRasterBand* band = dataset->GetRasterBand(1);
     if (band) {
         char** bandMetadata = band->GetMetadata();
@@ -188,7 +178,6 @@ bool GeoTiffReader::readMetadata(GDALDataset* dataset) {
 
         m_metadata[Metadata::RasterBand] = std::move(rasterMetadata);
 
-        // NoData значение
         int hasNoData = 0;
         double noDataValue = band->GetNoDataValue(&hasNoData);
         if (hasNoData) {
@@ -205,8 +194,8 @@ bool GeoTiffReader::readStatistics(GDALRasterBand* band) {
     double min, max, mean, stddev;
 
     CPLErr err = band->GetStatistics(
-        FALSE,  // bApproxOK - не использовать приближенные значения
-        TRUE,   // bForce - вычислить, если не закешировано
+        FALSE,
+        TRUE,
         &min, &max, &mean, &stddev
     );
 
