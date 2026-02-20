@@ -1,0 +1,63 @@
+#pragma once
+
+#include <vector>
+#include <memory>
+#include <QVector3D>
+#include <QVector2D>
+#include <spdlog/spdlog.h>
+#include "ElevationData.h"
+
+namespace Core {
+    namespace Visualization {
+        using Data::ElevationData;
+
+        struct Vertex {
+            QVector3D position;
+            QVector3D normal;
+            QVector3D color;
+
+            Vertex() = default;
+            Vertex(const QVector3D& pos, const QVector3D& norm = QVector3D(0, 1, 0))
+                : position(pos), normal(norm), color(1, 1, 1) {
+            }
+        };
+
+        class TerrainMesh {
+        public:
+            TerrainMesh();
+            TerrainMesh(float verticalScale, int lodLevel);
+            explicit TerrainMesh(const std::shared_ptr<ElevationData>& elevData);
+            explicit TerrainMesh(const std::shared_ptr<ElevationData>& elevData, float verticalScale, int lodLevel);
+
+            void setData(const std::shared_ptr<ElevationData>& elevData);
+            void setLodLevel(int targerReduction);
+            void setVerticalScale(float targetScale);
+
+            const std::vector<Vertex>& vertices() const { return m_vertices; }
+            const std::vector<unsigned int>& indices() const { return m_indices; }
+            
+            std::vector<Vertex>& vertices() { return m_vertices; }
+            std::vector<unsigned int>& indices() { return m_indices; }
+            
+            size_t vertexCount() const { return m_vertices.size(); }
+            size_t indexCount() const { return m_indices.size(); }
+
+            float getVerticalScale() const { return m_verticalScale; }
+            int getLodLevel() const { return m_lodLevel; }
+
+            void clear();
+
+            void smooth(int iterations = 1);   // (Laplacian smoothing)
+
+        private:
+            std::vector<Vertex> m_vertices;
+            std::vector<unsigned int> m_indices;
+            std::shared_ptr<ElevationData> m_elev;
+
+            float m_verticalScale;
+            int m_lodLevel;
+
+            void processMesh();
+        };
+    }
+}
