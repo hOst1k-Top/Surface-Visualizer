@@ -56,7 +56,7 @@ bool GeoTiffReader::read()
     CPLErr err = band->RasterIO(
         GF_Read, 0, 0, width, height,
         buffer.data(), width, height,
-        band->GetRasterDataType(), 0, 0
+        GDT_Float32, 0, 0
     );
 
     if (err != CE_None) {
