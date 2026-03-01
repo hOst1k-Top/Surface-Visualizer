@@ -1,6 +1,12 @@
 {
   "dependencies": [
-    "gdal",
+    {
+      "name": "gdal",
+      "default-features": false,
+      "features": [
+        "jpeg"
+      ]
+    },
     "spdlog"
   ]
 }
