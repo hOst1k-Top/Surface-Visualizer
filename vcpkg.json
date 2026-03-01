@@ -4,7 +4,9 @@
       "name": "gdal",
       "default-features": false,
       "features": [
-        "jpeg"
+        "jpeg",
+        "lzma",
+        "tools"
       ]
     },
     "spdlog"

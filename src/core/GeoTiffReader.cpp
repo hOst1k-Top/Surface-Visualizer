@@ -1,63 +1,51 @@
 #include "GeoTiffReader.h"
 
 using namespace Core::Data;
-namespace fs = std::filesystem;
 
-GeoTiffReader::GeoTiffReader(const std::string& filePath)
-    : m_filePath(filePath)
+Core::Data::GeoTiffReader::GeoTiffReader(std::unique_ptr<IDataSource> source)
 {
-    if (!fs::exists(filePath)) {
-        spdlog::error("File not found: {}", filePath);
-        throw std::invalid_argument("File not found: " + filePath);
+    ensureGdalInitialized();
+
+    GDALDataset* raw = source->open();
+    if (!raw)
+    {
+        spdlog::error("Failed to read source: {}", source->getSource());
+        throw std::runtime_error("Failed to open dataset");
     }
 
-    if (!fs::is_regular_file(filePath)) {
-        spdlog::error("Path is not a regular file: {}", filePath);
-        throw std::invalid_argument("Path is not a regular file: " + filePath);
-    }
+    m_dataset.reset(raw);
 
-    static bool gdalInitialized = false;
-    if (!gdalInitialized) {
-        GDALAllRegister();
-        spdlog::info("GDAL initialized");
-        gdalInitialized = true;
-    }
-
-    if (!read()) {
-        spdlog::error("Failed to read GeoTIFF file: {}", filePath);
-        throw std::runtime_error("Failed to read GeoTIFF file: " + filePath);
+    if (!read())
+    {
+        spdlog::error("Failed to read GeoTIFF file");
+        throw std::runtime_error("Failed to read GeoTIFF");
     }
 }
 
-GeoTiffReader::GeoTiffReader(const fs::path& filePath)
-    : GeoTiffReader(filePath.string())
+bool GeoTiffReader::read() 
 {
-}
+    if (!m_dataset)
+        return false;
 
-bool GeoTiffReader::read() {
-    spdlog::info("Reading GeoTIFF: {}", m_filePath);
+    spdlog::info("Reading GeoTIFF");
 
-    GDALDataset* dataset = static_cast<GDALDataset*>(
-        GDALOpen(m_filePath.c_str(), GA_ReadOnly)
-    );
+    const int width = m_dataset->GetRasterXSize();
+    const int height = m_dataset->GetRasterYSize();
 
-    if (!dataset) {
-        spdlog::error("Failed to open GeoTIFF file: {}", m_filePath);
+    if (width <= 0 || height <= 0)
+    {
+        spdlog::error("Invalid raster dimensions");
         return false;
     }
 
-    int width = dataset->GetRasterXSize();
-    int height = dataset->GetRasterYSize();
-
     spdlog::debug("Image dimensions: {}x{}", width, height);
-    spdlog::debug("Number of bands: {}", dataset->GetRasterCount());
+    spdlog::debug("Number of bands: {}", m_dataset->GetRasterCount());
 
     auto elevData = std::make_shared<ElevationData>(width, height);
 
-    GDALRasterBand* band = dataset->GetRasterBand(1);
+    GDALRasterBand* band = m_dataset->GetRasterBand(1);
     if (!band) {
         spdlog::error("Failed to get raster band");
-        GDALClose(dataset);
         return false;
     }
 
@@ -68,12 +56,11 @@ bool GeoTiffReader::read() {
     CPLErr err = band->RasterIO(
         GF_Read, 0, 0, width, height,
         buffer.data(), width, height,
-        GDT_Float32, 0, 0
+        band->GetRasterDataType(), 0, 0
     );
 
     if (err != CE_None) {
         spdlog::error("Failed to read raster data: {}", CPLGetLastErrorMsg());
-        GDALClose(dataset);
         return false;
     }
 
@@ -100,7 +87,7 @@ bool GeoTiffReader::read() {
 
     spdlog::debug("Valid pixels: {}, NoData pixels: {}", validPixels, noDataPixels);
 
-    if (!readMetadata(dataset)) {
+    if (!readMetadata()) {
         spdlog::warn("Failed to read metadata (non-critical)");
     }
 
@@ -108,22 +95,20 @@ bool GeoTiffReader::read() {
         spdlog::warn("Failed to read statistics (non-critical)");
     }
 
-    GDALClose(dataset);
-
     m_elevation = elevData;
 
-    spdlog::info("Successfully loaded GeoTIFF: {} ({}x{}, {:.2f} - {:.2f} m)",
-        m_filePath, width, height,
+    spdlog::info("Successfully loaded GeoTIFF ({}x{}, {:.2f} - {:.2f} m)",
+        width, height,
         elevData->getMinElevation(),
         elevData->getMaxElevation());
 
     return true;
 }
 
-bool GeoTiffReader::readMetadata(GDALDataset* dataset) {
-    if (!dataset) return false;
+bool GeoTiffReader::readMetadata() {
+    if (!m_dataset) return false;
 
-    char** metadata = dataset->GetMetadata();
+    char** metadata = m_dataset->GetMetadata();
     std::vector<std::string> globalMetadata;
 
     if (metadata) {
@@ -136,7 +121,7 @@ bool GeoTiffReader::readMetadata(GDALDataset* dataset) {
     m_metadata[Metadata::Global] = std::move(globalMetadata);
 
     double geoTransform[6];
-    if (dataset->GetGeoTransform(geoTransform) == CE_None) {
+    if (m_dataset->GetGeoTransform(geoTransform) == CE_None) {
         m_geoTransform[GeoTransform::UpperLeftX] = geoTransform[0];
         m_geoTransform[GeoTransform::PixelWidth] = geoTransform[1];
         m_geoTransform[GeoTransform::RowRotation] = geoTransform[2];
@@ -159,12 +144,12 @@ bool GeoTiffReader::readMetadata(GDALDataset* dataset) {
         return false;
     }
 
-    const char* projection = dataset->GetProjectionRef();
+    const char* projection = m_dataset->GetProjectionRef();
     if (projection && strlen(projection) > 0) {
         spdlog::debug("Projection: {}", projection);
     }
 
-    GDALRasterBand* band = dataset->GetRasterBand(1);
+    GDALRasterBand* band = m_dataset->GetRasterBand(1);
     if (band) {
         char** bandMetadata = band->GetMetadata();
         std::vector<std::string> rasterMetadata;
@@ -200,10 +185,10 @@ bool GeoTiffReader::readStatistics(GDALRasterBand* band) {
     );
 
     if (err == CE_None) {
-        m_elevation_stats[ElevationStat::Min] = min;
-        m_elevation_stats[ElevationStat::Max] = max;
-        m_elevation_stats[ElevationStat::Mean] = mean;
-        m_elevation_stats[ElevationStat::StdDev] = stddev;
+        m_elevationStats[ElevationStat::Min] = min;
+        m_elevationStats[ElevationStat::Max] = max;
+        m_elevationStats[ElevationStat::Mean] = mean;
+        m_elevationStats[ElevationStat::StdDev] = stddev;
 
         spdlog::info("Elevation statistics: Min={:.2f}, Max={:.2f}, Mean={:.2f}, StdDev={:.2f}",
             min, max, mean, stddev);
@@ -213,4 +198,13 @@ bool GeoTiffReader::readStatistics(GDALRasterBand* band) {
 
     spdlog::warn("Failed to compute statistics: {}", CPLGetLastErrorMsg());
     return false;
+}
+
+inline void Core::Data::GeoTiffReader::ensureGdalInitialized()
+{
+    static std::once_flag flag;
+
+    std::call_once(flag, []() { 
+        GDALAllRegister(); 
+    });
 }
