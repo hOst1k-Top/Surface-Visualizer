@@ -6,6 +6,17 @@
 #include <QVector2D>
 #include <spdlog/spdlog.h>
 #include "ElevationData.h"
+#include "../processing/ColorMapper.h"
+
+namespace Enums
+{
+    enum class ColorScheme;
+}
+
+namespace Processing 
+{
+    class ColorMapper;
+}
 
 namespace Core {
     namespace Visualization {
@@ -17,8 +28,8 @@ namespace Core {
             QVector3D color;
 
             Vertex() = default;
-            Vertex(const QVector3D& pos, const QVector3D& norm = QVector3D(0, 1, 0))
-                : position(pos), normal(norm), color(1, 1, 1) {
+            Vertex(const QVector3D& pos, const QVector3D& norm = QVector3D(0, 1, 0), const QVector3D& col = QVector3D(1, 1, 1))
+                : position(pos), normal(norm), color(col) {
             }
         };
 
@@ -26,8 +37,10 @@ namespace Core {
         public:
             TerrainMesh();
             TerrainMesh(float verticalScale, int lodLevel);
+            TerrainMesh(float verticalScale, int lodLevel, Enums::ColorScheme scheme);
             explicit TerrainMesh(const std::shared_ptr<ElevationData>& elevData);
             explicit TerrainMesh(const std::shared_ptr<ElevationData>& elevData, float verticalScale, int lodLevel);
+            explicit TerrainMesh(const std::shared_ptr<ElevationData>& elevData, float verticalScale, int lodLevel, Enums::ColorScheme scheme);
 
             void setData(const std::shared_ptr<ElevationData>& elevData);
             void setLodLevel(int targerReduction);
@@ -53,6 +66,7 @@ namespace Core {
             std::vector<Vertex> m_vertices;
             std::vector<unsigned int> m_indices;
             std::shared_ptr<ElevationData> m_elev;
+            Processing::ColorMapper m_colorMapper;
 
             float m_verticalScale;
             int m_lodLevel;

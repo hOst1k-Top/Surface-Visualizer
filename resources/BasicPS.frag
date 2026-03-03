@@ -1,39 +1,57 @@
-#version 330 core
-out vec4 FragColor;
+#version 450 core
 
-in vec3 Normal;
-in vec3 WorldPos;
-in vec3 VertexColor;
+layout(location = 0) in vec3 vNormal;
+layout(location = 1) in vec3 vWorldPos;
+layout(location = 2) in vec3 vColor;
 
-uniform vec3 u_lightColor;
-uniform vec3 u_lightPos;
-uniform vec3 u_camPos;
+layout(location = 0) out vec4 FragColor;
+
+layout(std140, binding = 0) uniform qt3d_render_view_uniforms {
+    mat4 viewMatrix;
+    mat4 projectionMatrix;
+    mat4 uncorrectedProjectionMatrix;
+    mat4 clipCorrectionMatrix;
+    mat4 viewProjectionMatrix;
+    mat4 inverseViewMatrix;
+    mat4 inverseProjectionMatrix;
+    mat4 inverseViewProjectionMatrix;
+    mat4 viewportMatrix;
+    mat4 inverseViewportMatrix;
+    vec4 textureTransformMatrix;
+    vec3 eyePosition;
+    float aspectRatio;
+    float gamma;
+    float exposure;
+    float time;
+    float yUpInNDC;
+    float yUpInFBO;
+};
+
+layout(std140, binding = 2) uniform light_uniforms {
+    vec3 u_lightColor;
+    float pad0;
+    vec3 u_lightPos;
+    float pad1;
+};
 
 void main()
 {
-	// Set color
-	vec3 objColor = VertexColor;
-	vec3 lightColor = u_lightColor;
+    vec3 norm = normalize(vNormal);
+    vec3 lightDir = normalize(u_lightPos - vWorldPos);
 
-	// Ambient light
-	float ambientStrength = 0.2f;
-	vec3 ambientLight = ambientStrength * lightColor;
+    float ambientStrength = 0.2;
+    vec3 ambient = ambientStrength * u_lightColor;
 
-	// Diffuse light
-	vec3 lightDir = normalize(u_lightPos - WorldPos);
-	vec3 norm = normalize(Normal);
-	float diffuseStrength = max(dot(lightDir, norm), 0.0f);
-	vec3 diffuseLight = diffuseStrength * lightColor;
+    float diff = max(dot(norm, lightDir), 0.0);
+    vec3 diffuse = diff * u_lightColor;
 
-	// Specular light
-	vec3 viewDir = normalize(u_camPos - WorldPos);
-	vec3 reflectDir = reflect(-lightDir, norm);
-	float specularStrength = 1.0f;
-	float spec = pow(max(dot(viewDir, reflectDir), 0.0f), 32);
-	vec3 specularLight = specularStrength * spec * lightColor;
+    vec3 viewDir = normalize(eyePosition - vWorldPos);
+    vec3 reflectDir = reflect(-lightDir, norm);
 
-	// Combine all light factors together
-	vec3 finalLight = ambientLight + diffuseLight + specularLight;
+    float spec = pow(max(dot(viewDir, reflectDir), 0.0), 32.0);
+    vec3 specular = spec * u_lightColor;
 
-	FragColor = vec4(finalLight * objColor, 1.0f);
+    vec3 finalLight = ambient + diffuse + specular;
+
+    FragColor = vec4(finalLight * vColor, 1.0);
 }

@@ -3,6 +3,8 @@
 #include <memory>
 #include <QWidget>
 #include <QVBoxLayout>
+#include <QUrl>
+#include <QTimer>
 
 #include <Qt3DExtras/Qt3DWindow>
 #include <Qt3DExtras/QOrbitCameraController>
@@ -12,6 +14,11 @@
 #include <Qt3DCore/QTransform>
 #include <Qt3DRender/QGeometryRenderer>
 #include <Qt3DRender/QCamera>
+#include <Qt3DRender/QShaderProgram>
+#include <Qt3DRender/QRenderPass>
+#include <Qt3DRender/QTechnique>
+#include <Qt3DRender/QGraphicsApiFilter>
+#include <Qt3DRender/QParameter>
 
 #include "../core/ElevationData.h"
 #include "../core/TerrainMesh.h"

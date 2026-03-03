@@ -13,22 +13,40 @@ Core::Visualization::TerrainMesh::TerrainMesh(float verticalScale, int lodLevel)
     setLodLevel(lodLevel);
 }
 
-Core::Visualization::TerrainMesh::TerrainMesh(const std::shared_ptr<ElevationData>& elevData) :
-	m_elev(elevData), m_verticalScale(1), m_lodLevel(0)
+Core::Visualization::TerrainMesh::TerrainMesh(float verticalScale, int lodLevel, Enums::ColorScheme scheme)
 {
+    setVerticalScale(verticalScale);
+    setLodLevel(lodLevel);
+    m_colorMapper.setColorScheme(scheme);
+}
+
+Core::Visualization::TerrainMesh::TerrainMesh(const std::shared_ptr<ElevationData>& elevData) :
+	m_verticalScale(1), m_lodLevel(0)
+{
+    setData(elevData);
 	processMesh();
 }
 
-Core::Visualization::TerrainMesh::TerrainMesh(const std::shared_ptr<ElevationData>& elevData, float verticalScale, int lodLevel) :
-	m_elev(elevData)
+Core::Visualization::TerrainMesh::TerrainMesh(const std::shared_ptr<ElevationData>& elevData, float verticalScale, int lodLevel)
 {
+    setData(elevData);
 	setVerticalScale(verticalScale);
     setLodLevel(lodLevel);
+}
+
+Core::Visualization::TerrainMesh::TerrainMesh(const std::shared_ptr<ElevationData>& elevData, float verticalScale, int lodLevel, Enums::ColorScheme scheme)
+{
+    setData(elevData);
+    setVerticalScale(verticalScale);
+    setLodLevel(lodLevel);
+    m_colorMapper.setColorScheme(scheme);
 }
 
 void Core::Visualization::TerrainMesh::setData(const std::shared_ptr<ElevationData>& elevData)
 {
 	m_elev = elevData;
+    m_colorMapper.setRange(elevData->getMinElevation(),
+        elevData->getMaxElevation());
 	processMesh();
 }
 
@@ -91,9 +109,12 @@ void Core::Visualization::TerrainMesh::processMesh()
 
             QVector3D normal = QVector3D::crossProduct(U, V).normalized();
 
+            QColor vertexColor = m_colorMapper.mapValueToColor(z);
+
             m_vertices.push_back(Vertex(
                 QVector3D(col, row, z),
-                normal
+                normal,
+                QVector3D(vertexColor.redF(), vertexColor.greenF(), vertexColor.blueF())
             ));
         }
     }

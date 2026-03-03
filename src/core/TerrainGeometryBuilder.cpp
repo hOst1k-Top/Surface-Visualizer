@@ -23,8 +23,9 @@ Qt3DCore::QGeometry* Core::Visualization::TerrainGeometryBuilder::build(const Co
     const int stride = sizeof(Vertex);
 
     auto* posAttr = new Qt3DCore::QAttribute(geometry);
+    posAttr->setAttributeType(Qt3DCore::QAttribute::VertexAttribute);
     posAttr->setName(Qt3DCore::QAttribute::defaultPositionAttributeName());
-    posAttr->setVertexBaseType(Qt3DCore::QAttribute::VertexBaseType::Float);
+    posAttr->setVertexBaseType(Qt3DCore::QAttribute::Float);
     posAttr->setVertexSize(3);
     posAttr->setByteOffset(offsetof(Vertex, position));
     posAttr->setByteStride(stride);
@@ -33,6 +34,7 @@ Qt3DCore::QGeometry* Core::Visualization::TerrainGeometryBuilder::build(const Co
     geometry->addAttribute(posAttr);
 
     auto* normAttr = new Qt3DCore::QAttribute(geometry);
+    normAttr->setAttributeType(Qt3DCore::QAttribute::VertexAttribute);
     normAttr->setName(Qt3DCore::QAttribute::defaultNormalAttributeName());
     normAttr->setVertexBaseType(Qt3DCore::QAttribute::Float);
     normAttr->setVertexSize(3);
@@ -43,6 +45,7 @@ Qt3DCore::QGeometry* Core::Visualization::TerrainGeometryBuilder::build(const Co
     geometry->addAttribute(normAttr);
 
     auto* colorAttr = new Qt3DCore::QAttribute(geometry);
+    colorAttr->setAttributeType(Qt3DCore::QAttribute::VertexAttribute);
     colorAttr->setName(Qt3DCore::QAttribute::defaultColorAttributeName());
     colorAttr->setVertexBaseType(Qt3DCore::QAttribute::Float);
     colorAttr->setVertexSize(3);
