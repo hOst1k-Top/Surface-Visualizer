@@ -33,6 +33,7 @@ void TerrainView::setElevationData(std::weak_ptr<Core::Data::ElevationData> data
 {
     m_data = std::move(data);
     buildScene();
+    emit elevationUpdated();
 }
 
 void TerrainView::setFOV(float fieldOfView)
@@ -57,6 +58,16 @@ void TerrainView::setCamera(const QVector3D position, const QVector3D viewCenter
     m_camera->setViewCenter(viewCenter);
 }
 
+void TerrainView::setSceneLOD(float levelOfDetail)
+{
+    m_lodLevel = levelOfDetail;
+}
+
+void TerrainView::setVerticalScale(float scale)
+{
+    m_verticalScale - scale;
+}
+
 void TerrainView::buildScene()
 {
     clearScene();
@@ -65,7 +76,7 @@ void TerrainView::buildScene()
     if (!data)
         return;
 
-    Core::Visualization::TerrainMesh mesh(data, 1.0f, 0);
+    Core::Visualization::TerrainMesh mesh(data, m_verticalScale, m_lodLevel);
 
     auto* geometry = Core::Visualization::TerrainGeometryBuilder::build(mesh, m_rootEntity);
 

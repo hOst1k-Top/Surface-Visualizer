@@ -44,17 +44,23 @@ public:
 
     void setElevationData(std::weak_ptr<Core::Data::ElevationData> data);
 
-public:
+public slots:
     void setFOV(float fieldOfView);
     void setOrbitLookSpeed(float speed);
     void setOrbitLinealSpeed(float speed);
     void setCamera(const QVector3D position, const QVector3D viewCenter = QVector3D(0, 0, 0));
+    void setSceneLOD(float levelOfDetail);
+    void setVerticalScale(float scale);
+
+signals:
+    void elevationUpdated();
 
 private:
     void buildScene();
     void clearScene();
 
 private:
+    float m_lodLevel = 1, m_verticalScale = 0;
     std::weak_ptr<Core::Data::ElevationData> m_data;
 
     Qt3DExtras::Qt3DWindow* m_view = nullptr;
