@@ -51,6 +51,10 @@ void Core::Visualization::TerrainMesh::clear()
 	m_indices.clear();
 }
 
+void Core::Visualization::TerrainMesh::smooth(int iterations)
+{
+}
+
 void Core::Visualization::TerrainMesh::processMesh()
 {
     if (!m_elev)

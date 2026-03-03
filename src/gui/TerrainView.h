@@ -1,0 +1,68 @@
+#pragma once
+
+#include <memory>
+#include <QWidget>
+#include <QVBoxLayout>
+
+#include <Qt3DExtras/Qt3DWindow>
+#include <Qt3DExtras/QOrbitCameraController>
+#include <Qt3DExtras/QPhongMaterial>
+#include <Qt3DExtras/QForwardRenderer>
+#include <Qt3DCore/QEntity>
+#include <Qt3DCore/QTransform>
+#include <Qt3DRender/QGeometryRenderer>
+#include <Qt3DRender/QCamera>
+
+#include "../core/ElevationData.h"
+#include "../core/TerrainMesh.h"
+#include "../core/TerrainGeometryBuilder.h"
+
+namespace Qt3DExtras {
+    class Qt3DWindow;
+    class QOrbitCameraController;
+}
+
+namespace Qt3DCore {
+    class QEntity;
+}
+
+namespace Core::Data {
+    class ElevationData;
+}
+
+namespace Core::Visualization {
+    class TerrainMesh;
+}
+
+class TerrainView : public QWidget
+{
+	Q_OBJECT
+
+public:
+    explicit TerrainView(QWidget* parent = nullptr);
+    ~TerrainView();
+
+    void setElevationData(std::weak_ptr<Core::Data::ElevationData> data);
+
+public:
+    void setFOV(float fieldOfView);
+    void setOrbitLookSpeed(float speed);
+    void setOrbitLinealSpeed(float speed);
+    void setCamera(const QVector3D position, const QVector3D viewCenter = QVector3D(0, 0, 0));
+
+private:
+    void buildScene();
+    void clearScene();
+
+private:
+    std::weak_ptr<Core::Data::ElevationData> m_data;
+
+    Qt3DExtras::Qt3DWindow* m_view = nullptr;
+    QWidget* m_container = nullptr;
+
+    Qt3DCore::QEntity* m_rootEntity = nullptr;
+    Qt3DCore::QEntity* m_terrainEntity = nullptr;
+
+    Qt3DExtras::QOrbitCameraController* m_cameraController = nullptr;
+};
+
