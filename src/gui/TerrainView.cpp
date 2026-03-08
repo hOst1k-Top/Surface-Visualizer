@@ -84,43 +84,8 @@ void TerrainView::buildScene()
     geometryRenderer->setGeometry(geometry);
     geometryRenderer->setPrimitiveType(Qt3DRender::QGeometryRenderer::Triangles);
 
-    auto* material = new Qt3DRender::QMaterial(m_rootEntity);
-
-    auto* shaderProgram = new Qt3DRender::QShaderProgram(material);
+    auto perVertexMaterial = new Qt3DExtras::QPerVertexColorMaterial(m_rootEntity);
     
-    shaderProgram->setVertexShaderCode(Qt3DRender::QShaderProgram::loadSource(QUrl("qrc:/shaders/BasicVS.vert")));
-    shaderProgram->setFragmentShaderCode(Qt3DRender::QShaderProgram::loadSource(QUrl("qrc:/shaders/BasicPS.frag")));
-
-    auto* renderPass = new Qt3DRender::QRenderPass;
-    renderPass->setShaderProgram(shaderProgram);
-
-    auto* filterKey = new Qt3DRender::QFilterKey;
-    filterKey->setName(QStringLiteral("renderingStyle"));
-    filterKey->setValue(QStringLiteral("forward"));
-
-    auto* technique = new Qt3DRender::QTechnique;
-    technique->addFilterKey(filterKey);
-    technique->addRenderPass(renderPass);
-
-    auto* effect = new Qt3DRender::QEffect;
-    effect->addTechnique(technique);
-
-    material->setEffect(effect);
-
-    material->addParameter(new Qt3DRender::QParameter(
-        QStringLiteral("u_lightColor"),
-        QVector3D(1.0f, 1.0f, 1.0f)));
-
-    material->addParameter(new Qt3DRender::QParameter(
-        QStringLiteral("u_lightPos"),
-        QVector3D(200.0f, 200.0f, 400.0f)));
-
-    auto* phongMaterial = new Qt3DExtras::QPhongMaterial(m_rootEntity);
-    phongMaterial->setAmbient(QColor(50, 50, 50));
-    phongMaterial->setDiffuse(QColor(100, 160, 100));
-    phongMaterial->setSpecular(QColor(255, 255, 255));
-    phongMaterial->setShininess(50.0f);
-
     float cx = data->getWidth() / 2.0f;
     float cy = data->getHeight() / 2.0f;
 
@@ -129,7 +94,7 @@ void TerrainView::buildScene()
 
     m_terrainEntity = new Qt3DCore::QEntity(m_rootEntity);
     m_terrainEntity->addComponent(geometryRenderer);
-    m_terrainEntity->addComponent(phongMaterial);
+    m_terrainEntity->addComponent(perVertexMaterial);
     m_terrainEntity->addComponent(transform);
 
     float maxDim = std::max(data->getWidth(), data->getHeight());
@@ -137,20 +102,6 @@ void TerrainView::buildScene()
     auto m_camera = m_view->camera();
     m_camera->setPosition(QVector3D(0, 0, maxDim * 3.0f));
     m_camera->setViewCenter(QVector3D(0, 0, 0));
-    QObject::connect(shaderProgram, &Qt3DRender::QShaderProgram::logChanged,
-        [shaderProgram](const QString& log)
-        {
-            auto statusStr = [](Qt3DRender::QShaderProgram::Status s) -> std::string {
-                switch (s) {
-                case Qt3DRender::QShaderProgram::NotReady: return "NotReady";
-                case Qt3DRender::QShaderProgram::Ready:    return "Ready";
-                case Qt3DRender::QShaderProgram::Error:    return "Error";
-                default:                                   return "Unknown";
-                }
-            };
-            spdlog::debug("[Shader] {}. Shader Status: {}", shaderProgram->log().toStdString(), statusStr(shaderProgram->status()));
-        }
-    );
 }
 
 void TerrainView::clearScene()

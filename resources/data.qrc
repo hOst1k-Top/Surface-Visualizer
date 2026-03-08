@@ -5,8 +5,4 @@
     <qresource prefix="/icon">
         <file>256px.png</file>
     </qresource>
-    <qresource prefix="/shaders">
-        <file>BasicVS.vert</file>
-        <file>BasicPS.frag</file>
-    </qresource>
 </RCC>
