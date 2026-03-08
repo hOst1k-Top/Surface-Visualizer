@@ -2,48 +2,29 @@
 
 using Core::Data::ElevationData;
 
-Core::Visualization::TerrainMesh::TerrainMesh() :
-	m_verticalScale(1), m_lodLevel(0)
-{
-}
-
-Core::Visualization::TerrainMesh::TerrainMesh(float verticalScale, int lodLevel)
-{
-	setVerticalScale(verticalScale);
-    setLodLevel(lodLevel);
-}
-
-Core::Visualization::TerrainMesh::TerrainMesh(float verticalScale, int lodLevel, Enums::ColorScheme scheme)
+Core::Visualization::TerrainMesh::TerrainMesh(float verticalScale, int lodLevel, Enums::ColorScheme scheme) :
+    m_smoothIterations(2),
+    isSmooth(false)
 {
     setVerticalScale(verticalScale);
     setLodLevel(lodLevel);
     m_colorMapper.setColorScheme(scheme);
 }
 
-Core::Visualization::TerrainMesh::TerrainMesh(const std::shared_ptr<ElevationData>& elevData) :
-	m_verticalScale(1), m_lodLevel(0)
-{
-    setData(elevData);
-	processMesh();
-}
 
-Core::Visualization::TerrainMesh::TerrainMesh(const std::shared_ptr<ElevationData>& elevData, float verticalScale, int lodLevel)
+Core::Visualization::TerrainMesh::TerrainMesh(const std::shared_ptr<ElevationData>& elevData, float verticalScale, int lodLevel, Enums::ColorScheme scheme) :
+    m_smoothIterations(2),
+    isSmooth(false)
 {
-    setData(elevData);
-	setVerticalScale(verticalScale);
-    setLodLevel(lodLevel);
-}
-
-Core::Visualization::TerrainMesh::TerrainMesh(const std::shared_ptr<ElevationData>& elevData, float verticalScale, int lodLevel, Enums::ColorScheme scheme)
-{
-    setData(elevData);
     setVerticalScale(verticalScale);
     setLodLevel(lodLevel);
     m_colorMapper.setColorScheme(scheme);
+    setData(elevData);
 }
 
 void Core::Visualization::TerrainMesh::setData(const std::shared_ptr<ElevationData>& elevData)
 {
+    m_elev.reset();
 	m_elev = elevData;
     m_colorMapper.setRange(elevData->getMinElevation(),
         elevData->getMaxElevation());
@@ -52,15 +33,35 @@ void Core::Visualization::TerrainMesh::setData(const std::shared_ptr<ElevationDa
 
 void Core::Visualization::TerrainMesh::setLodLevel(int targerReduction)
 {
+    if (m_lodLevel == targerReduction) return;
 	m_lodLevel = targerReduction < 0 ? 0 : targerReduction;
     spdlog::debug("LOD Level set to: {}", m_lodLevel);
-    if (m_elev) processMesh();
+    processMesh();
 }
 
 void Core::Visualization::TerrainMesh::setVerticalScale(float targetScale)
 {
 	m_verticalScale = targetScale <= 0 ? 1 : targetScale;
     spdlog::debug("Vertical Scale set to: {}", m_verticalScale);
+}
+
+void Core::Visualization::TerrainMesh::setSmooth(bool enabled)
+{
+    if (isSmooth == enabled)
+    {
+        spdlog::warn("Trying to set smooth status to current. Current state: {}", isSmooth);
+        return;
+    }
+    isSmooth = enabled;
+    processMesh();
+}
+
+void Core::Visualization::TerrainMesh::setSmoothIterations(int iteration)
+{
+    if (m_smoothIterations == iteration) return;
+    m_smoothIterations = iteration < 0 ? 0 : iteration;
+    spdlog::debug("Set smooth iteration count to: {}", m_smoothIterations);
+    processMesh();
 }
 
 void Core::Visualization::TerrainMesh::clear()
@@ -71,6 +72,82 @@ void Core::Visualization::TerrainMesh::clear()
 
 void Core::Visualization::TerrainMesh::smooth(int iterations)
 {
+    if (m_vertices.empty())
+        return;
+
+    int width = m_elev->getWidth();
+    int height = m_elev->getHeight();
+    int step = 1 << m_lodLevel;
+
+    int cols = (width - 1) / step + 1;
+    int rows = (height - 1) / step + 1;
+
+    std::vector<float> newZ(m_vertices.size());
+
+    for (int it = 0; it < iterations; ++it)
+    {
+        for (int r = 0; r < rows; ++r)
+        {
+            for (int c = 0; c < cols; ++c)
+            {
+                int idx = r * cols + c;
+
+                float sum = m_vertices[idx].position.z();
+                int count = 1;
+
+                auto add = [&](int rr, int cc)
+                    {
+                        if (rr >= 0 && rr < rows && cc >= 0 && cc < cols)
+                        {
+                            sum += m_vertices[rr * cols + cc].position.z();
+                            count++;
+                        }
+                    };
+
+                add(r - 1, c);
+                add(r + 1, c);
+                add(r, c - 1);
+                add(r, c + 1);
+
+                newZ[idx] = sum / count;
+            }
+        }
+
+        for (size_t i = 0; i < m_vertices.size(); ++i)
+            m_vertices[i].position.setZ(newZ[i]);
+    }
+}
+
+void Core::Visualization::TerrainMesh::recalculateNormals()
+{
+    if (m_vertices.empty() || m_indices.empty())
+        return;
+
+    for (auto& v : m_vertices)
+        v.normal = QVector3D(0, 0, 0);
+
+    for (size_t i = 0; i < m_indices.size(); i += 3)
+    {
+        unsigned int i0 = m_indices[i];
+        unsigned int i1 = m_indices[i + 1];
+        unsigned int i2 = m_indices[i + 2];
+
+        const QVector3D& p0 = m_vertices[i0].position;
+        const QVector3D& p1 = m_vertices[i1].position;
+        const QVector3D& p2 = m_vertices[i2].position;
+
+        QVector3D e1 = p1 - p0;
+        QVector3D e2 = p2 - p0;
+
+        QVector3D faceNormal = QVector3D::crossProduct(e1, e2);
+
+        m_vertices[i0].normal += faceNormal;
+        m_vertices[i1].normal += faceNormal;
+        m_vertices[i2].normal += faceNormal;
+    }
+
+    for (auto& v : m_vertices)
+        v.normal.normalize();
 }
 
 void Core::Visualization::TerrainMesh::processMesh()
@@ -89,31 +166,17 @@ void Core::Visualization::TerrainMesh::processMesh()
     int cols = (width - 1) / step + 1;
     int rows = (height - 1) / step + 1;
 
-    // https://www.reddit.com/r/opengl/comments/k1gvgt/how_to_calculate_pervertex_normals_when_all_i/?tl=ru
     m_vertices.reserve(cols * rows);
 
     for (int row = 0; row < height; row += step) {
         for (int col = 0; col < width; col += step) {
             float z = m_elev->getElevation(col, row) * m_verticalScale;
 
-            int d = step;
-
-            int cx = std::clamp(col + d, 0, width - 1);
-            int cy = std::clamp(row + d, 0, height - 1);
-
-            float hx = m_elev->getElevation(cx, row) * m_verticalScale;
-            float hy = m_elev->getElevation(col, cy) * m_verticalScale;
-
-            QVector3D U = { (float)d, 0.0f,    hx - z };
-            QVector3D V = { 0.0f,    (float)d, hy - z };
-
-            QVector3D normal = QVector3D::crossProduct(U, V).normalized();
-
             QColor vertexColor = m_colorMapper.mapValueToColor(z);
 
             m_vertices.push_back(Vertex(
                 QVector3D(col, row, z),
-                normal,
+                QVector3D(0,1,0),
                 QVector3D(vertexColor.redF(), vertexColor.greenF(), vertexColor.blueF())
             ));
         }
@@ -137,4 +200,7 @@ void Core::Visualization::TerrainMesh::processMesh()
             m_indices.push_back(i2);
         }
     }
+
+    if(isSmooth) smooth(m_smoothIterations);
+    recalculateNormals();
 }

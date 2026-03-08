@@ -35,16 +35,14 @@ namespace Core {
 
         class TerrainMesh {
         public:
-            TerrainMesh();
-            TerrainMesh(float verticalScale, int lodLevel);
-            TerrainMesh(float verticalScale, int lodLevel, Enums::ColorScheme scheme);
-            explicit TerrainMesh(const std::shared_ptr<ElevationData>& elevData);
-            explicit TerrainMesh(const std::shared_ptr<ElevationData>& elevData, float verticalScale, int lodLevel);
-            explicit TerrainMesh(const std::shared_ptr<ElevationData>& elevData, float verticalScale, int lodLevel, Enums::ColorScheme scheme);
+            TerrainMesh(float verticalScale = 1.0f, int lodLevel = 0, Enums::ColorScheme scheme = Enums::ColorScheme::Terrain);
+            explicit TerrainMesh(const std::shared_ptr<ElevationData>& elevData, float verticalScale = 1.0f, int lodLevel = 0, Enums::ColorScheme scheme = Enums::ColorScheme::Terrain);
 
             void setData(const std::shared_ptr<ElevationData>& elevData);
             void setLodLevel(int targerReduction);
             void setVerticalScale(float targetScale);
+            void setSmooth(bool enabled);
+            void setSmoothIterations(int iteration);
 
             const std::vector<Vertex>& vertices() const { return m_vertices; }
             const std::vector<unsigned int>& indices() const { return m_indices; }
@@ -60,8 +58,7 @@ namespace Core {
 
             void clear();
 
-            void smooth(int iterations = 1);   // (Laplacian smoothing)
-
+            
         private:
             std::vector<Vertex> m_vertices;
             std::vector<unsigned int> m_indices;
@@ -69,9 +66,12 @@ namespace Core {
             Processing::ColorMapper m_colorMapper;
 
             float m_verticalScale;
-            int m_lodLevel;
+            int m_lodLevel, m_smoothIterations;
+            bool isSmooth;
 
             void processMesh();
+            void smooth(int iterations = 1);   // (Laplacian smoothing)
+            void recalculateNormals();
         };
     }
 }

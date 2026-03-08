@@ -31,6 +31,7 @@ TerrainView::TerrainView(QWidget *parent)
 
 void TerrainView::setElevationData(std::weak_ptr<Core::Data::ElevationData> data)
 {
+    m_data.reset();
     m_data = std::move(data);
     emit elevationUpdated();
     buildScene();
@@ -60,16 +61,35 @@ void TerrainView::setCamera(const QVector3D position, const QVector3D viewCenter
 
 void TerrainView::setSceneLOD(float levelOfDetail)
 {
+    if (m_lodLevel == levelOfDetail) return;
     m_lodLevel = levelOfDetail;
+    buildScene();
 }
 
 void TerrainView::setVerticalScale(float scale)
 {
+    if (m_verticalScale == scale) return;
     m_verticalScale - scale;
+    buildScene();
+}
+
+void TerrainView::setSmoothStatus(bool enabled)
+{
+    if (isSmoothing == enabled) return;
+    isSmoothing = enabled;
+    buildScene();
+}
+
+void TerrainView::setSmoothIterations(int iteration)
+{
+    if (m_smoothIteration == iteration) return;
+    m_smoothIteration = iteration;
+    buildScene();
 }
 
 void TerrainView::buildScene()
 {
+    if(is_uninitialized(m_data)) return;
     clearScene();
 
     auto data = m_data.lock();
@@ -77,6 +97,8 @@ void TerrainView::buildScene()
         return;
 
     Core::Visualization::TerrainMesh mesh(data, m_verticalScale, m_lodLevel);
+    mesh.setSmooth(isSmoothing);
+    mesh.setSmoothIterations(m_smoothIteration);
 
     auto* geometry = Core::Visualization::TerrainGeometryBuilder::build(mesh, m_rootEntity);
 

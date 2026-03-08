@@ -46,9 +46,8 @@ int main(int argc, char* argv[])
         saveImage(renderer.render(elevData, Processing::RenderMode::HillshadeColor), "hillshade_color.png");
         spdlog::info("All render modes generated successfully.");
 
-        Core::Visualization::TerrainMesh mesh(elevData, 1.0f, 0);
-
         TerrainView* view = new TerrainView();
+        view->setSmoothStatus(true);
         view->setElevationData(elevData);
         view->resize(1280, 720);
         view->show();

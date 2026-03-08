@@ -59,6 +59,8 @@ public slots:
     void setCamera(const QVector3D position, const QVector3D viewCenter = QVector3D(0, 0, 0));
     void setSceneLOD(float levelOfDetail);
     void setVerticalScale(float scale);
+    void setSmoothStatus(bool enabled);
+    void setSmoothIterations(int iteration);
 
 signals:
     void elevationUpdated();
@@ -68,7 +70,9 @@ private:
     void clearScene();
 
 private:
-    float m_lodLevel = 1, m_verticalScale = 0;
+    float m_verticalScale = 0;
+    int m_smoothIteration, m_lodLevel = 1;
+    bool isSmoothing;
     std::weak_ptr<Core::Data::ElevationData> m_data;
 
     Qt3DExtras::Qt3DWindow* m_view = nullptr;
@@ -78,5 +82,16 @@ private:
     Qt3DCore::QEntity* m_terrainEntity = nullptr;
 
     Qt3DExtras::QOrbitCameraController* m_cameraController = nullptr;
+    
+    
+    // Source - https://stackoverflow.com/a/45507610
+    // Posted by Holt, modified by community. See post 'Timeline' for change history
+    // Retrieved 2026-03-08, License - CC BY-SA 3.0
+    template <typename T>
+    bool is_uninitialized(std::weak_ptr<T> const& weak) {
+        using wt = std::weak_ptr<T>;
+        return !weak.owner_before(wt{}) && !wt{}.owner_before(weak);
+    }
+
 };
 
