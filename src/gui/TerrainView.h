@@ -53,14 +53,19 @@ public:
     void setElevationData(std::weak_ptr<Core::Data::ElevationData> data);
 
 public slots:
-    void setFOV(float fieldOfView);
-    void setOrbitLookSpeed(float speed);
-    void setOrbitLinealSpeed(float speed);
+    void setFOV(double fieldOfView);
+    void setOrbitLookSpeed(double speed);
+    void setOrbitLinealSpeed(double speed);
     void setCamera(const QVector3D position, const QVector3D viewCenter = QVector3D(0, 0, 0));
-    void setSceneLOD(float levelOfDetail);
-    void setVerticalScale(float scale);
+    void resetCamera();
+    void setSceneLOD(int levelOfDetail);
+    void setVerticalScale(double scale);
     void setSmoothStatus(bool enabled);
     void setSmoothIterations(int iteration);
+    void rebuildScene();
+    void resetLight();
+    void setIsometricView();
+    void setTopView();
 
 signals:
     void elevationUpdated();
@@ -70,7 +75,7 @@ private:
     void clearScene();
 
 private:
-    float m_verticalScale = 0;
+    float m_verticalScale = 0, maxDim = 0.0;
     int m_smoothIteration, m_lodLevel = 1;
     bool isSmoothing;
     std::weak_ptr<Core::Data::ElevationData> m_data;

@@ -46,6 +46,7 @@ namespace Core {
 
         class GeoTiffReader {
         public:
+            GeoTiffReader();
             explicit GeoTiffReader(std::unique_ptr<IDataSource> source);
 
             ~GeoTiffReader() = default;
@@ -57,6 +58,7 @@ namespace Core {
             GeoTiffReader& operator=(GeoTiffReader&&) noexcept = default;
 
             std::shared_ptr<ElevationData> getElevationData() const { return m_elevation; }
+            void setSource(std::unique_ptr<IDataSource> source);
 
             double getElevationStat(ElevationStat stat) const {
                 auto it = m_elevationStats.find(stat);

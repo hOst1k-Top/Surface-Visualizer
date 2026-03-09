@@ -2,10 +2,20 @@
 
 using namespace Core::Data;
 
+Core::Data::GeoTiffReader::GeoTiffReader()
+{
+    ensureGdalInitialized();
+}
+
 Core::Data::GeoTiffReader::GeoTiffReader(std::unique_ptr<IDataSource> source)
 {
     ensureGdalInitialized();
 
+    setSource(std::move(source));
+}
+
+void Core::Data::GeoTiffReader::setSource(std::unique_ptr<IDataSource> source)
+{
     GDALDataset* raw = source->open();
     if (!raw)
     {

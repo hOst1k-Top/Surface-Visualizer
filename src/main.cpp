@@ -6,7 +6,7 @@
 #include "core/TerrainGeometryBuilder.h"
 #include "core/FileDataSource.hpp"
 #include "core/QtResourceDataSource.hpp"
-#include "gui/TerrainView.h"
+#include "gui/SurfaceVisualizer.h"
 
 #include <iostream>
 #include <QApplication>
@@ -46,9 +46,7 @@ int main(int argc, char* argv[])
         saveImage(renderer.render(elevData, Processing::RenderMode::HillshadeColor), "hillshade_color.png");
         spdlog::info("All render modes generated successfully.");
 
-        TerrainView* view = new TerrainView();
-        view->setSmoothStatus(true);
-        view->setElevationData(elevData);
+        SurfaceVisualizer* view = new SurfaceVisualizer();
         view->resize(1280, 720);
         view->show();
 

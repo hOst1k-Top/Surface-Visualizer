@@ -22,19 +22,23 @@ QImage TerrainRenderer::render(
     const std::shared_ptr<ElevationData>& elevData,
     RenderMode mode)
 {
-    if (!elevData)
-        throw std::invalid_argument("ElevationData is null");
-
-    switch (mode)
+    if (elevData)
     {
-    case RenderMode::ColorMap:
-        return renderColorMap(*elevData);
-    case RenderMode::Hillshade:
-        return renderHillshade(*elevData);
-    case RenderMode::HillshadeColor:
-        return renderHillshadeColor(*elevData);
-    default:
-        throw std::runtime_error("Unknown render mode");
+        switch (mode)
+        {
+        case RenderMode::ColorMap:
+            return renderColorMap(*elevData);
+        case RenderMode::Hillshade:
+            return renderHillshade(*elevData);
+        case RenderMode::HillshadeColor:
+            return renderHillshadeColor(*elevData);
+        default:
+            spdlog::warn("Unknown render mode");
+        }
+    }
+    else
+    {
+        spdlog::warn("ElevationData is null");
     }
 }
 

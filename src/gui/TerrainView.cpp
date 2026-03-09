@@ -37,17 +37,17 @@ void TerrainView::setElevationData(std::weak_ptr<Core::Data::ElevationData> data
     buildScene();
 }
 
-void TerrainView::setFOV(float fieldOfView)
+void TerrainView::setFOV(double fieldOfView)
 {
     m_view->camera()->lens()->setFieldOfView(fieldOfView);
 }
 
-void TerrainView::setOrbitLookSpeed(float speed)
+void TerrainView::setOrbitLookSpeed(double speed)
 {
     m_cameraController->setLookSpeed(speed);
 }
 
-void TerrainView::setOrbitLinealSpeed(float speed)
+void TerrainView::setOrbitLinealSpeed(double speed)
 {
     m_cameraController->setLinearSpeed(speed);
 }
@@ -59,14 +59,22 @@ void TerrainView::setCamera(const QVector3D position, const QVector3D viewCenter
     m_camera->setViewCenter(viewCenter);
 }
 
-void TerrainView::setSceneLOD(float levelOfDetail)
+void TerrainView::resetCamera()
+{
+    m_cameraController->setLinearSpeed(500.0f);
+    m_cameraController->setLookSpeed(180.0f);
+    m_cameraController->camera()->setViewCenter(QVector3D(0, 0, 0));
+    m_cameraController->camera()->setPosition(QVector3D(0, 0, 0));
+}
+
+void TerrainView::setSceneLOD(int levelOfDetail)
 {
     if (m_lodLevel == levelOfDetail) return;
     m_lodLevel = levelOfDetail;
     buildScene();
 }
 
-void TerrainView::setVerticalScale(float scale)
+void TerrainView::setVerticalScale(double scale)
 {
     if (m_verticalScale == scale) return;
     m_verticalScale - scale;
@@ -85,6 +93,34 @@ void TerrainView::setSmoothIterations(int iteration)
     if (m_smoothIteration == iteration) return;
     m_smoothIteration = iteration;
     buildScene();
+}
+
+void TerrainView::rebuildScene()
+{
+    buildScene();
+}
+
+void TerrainView::resetLight()
+{
+    buildScene();
+}
+
+void TerrainView::setIsometricView()
+{
+    auto camera = m_view->camera();
+
+    float dist = maxDim;
+
+    camera->setPosition(QVector3D(dist, dist, dist));
+    camera->setViewCenter(QVector3D(0, 0, 0));
+    camera->setUpVector(QVector3D(0.0f, 0.0f, 1.0f));
+}
+
+void TerrainView::setTopView()
+{
+    auto m_camera = m_view->camera();
+    m_camera->setPosition(QVector3D(0, 0, maxDim * 3.0f));
+    m_camera->setViewCenter(QVector3D(0, 0, 0));
 }
 
 void TerrainView::buildScene()
@@ -110,16 +146,17 @@ void TerrainView::buildScene()
     
     float cx = data->getWidth() / 2.0f;
     float cy = data->getHeight() / 2.0f;
+    float cz = (data->getMinElevation() + data->getMaxElevation()) / 2.0f;
 
     auto* transform = new Qt3DCore::QTransform(m_rootEntity);
-    transform->setTranslation(QVector3D(-cx, -cy, 0.0f));
+    transform->setTranslation(QVector3D(-cx, -cy, -cz));
 
     m_terrainEntity = new Qt3DCore::QEntity(m_rootEntity);
     m_terrainEntity->addComponent(geometryRenderer);
     m_terrainEntity->addComponent(perVertexMaterial);
     m_terrainEntity->addComponent(transform);
 
-    float maxDim = std::max(data->getWidth(), data->getHeight());
+    maxDim = std::max(data->getWidth(), data->getHeight());
 
     auto m_camera = m_view->camera();
     m_camera->setPosition(QVector3D(0, 0, maxDim * 3.0f));
