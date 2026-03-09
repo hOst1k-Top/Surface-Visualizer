@@ -1,0 +1,179 @@
+#include "TerrainView.h"
+
+TerrainView::TerrainView(QWidget *parent)
+	: QWidget(parent),
+    m_view(new Qt3DExtras::Qt3DWindow()),
+    m_rootEntity(new Qt3DCore::QEntity())
+{
+    m_view->defaultFrameGraph()->setClearColor(QColor(30, 30, 30));
+
+    m_container = QWidget::createWindowContainer(m_view, this);
+    m_container->setFocusPolicy(Qt::StrongFocus);
+
+    auto* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->addWidget(m_container);
+
+    m_view->setRootEntity(m_rootEntity);
+
+    auto m_camera = m_view->camera();
+    m_camera->lens()->setPerspectiveProjection(
+        45.0f, 16.0f / 9.0f, 0.1f, 100000.0f);
+    m_camera->setPosition(QVector3D(0, 0, 1000));
+    m_camera->setViewCenter(QVector3D(0, 0, 0));
+
+    m_cameraController =
+        new Qt3DExtras::QOrbitCameraController(m_rootEntity);
+    m_cameraController->setCamera(m_camera);
+    m_cameraController->setLinearSpeed(500.0f);
+    m_cameraController->setLookSpeed(180.0f);
+}
+
+void TerrainView::setElevationData(std::weak_ptr<Core::Data::ElevationData> data)
+{
+    m_data.reset();
+    m_data = std::move(data);
+    emit elevationUpdated();
+    buildScene();
+}
+
+void TerrainView::setFOV(double fieldOfView)
+{
+    m_view->camera()->lens()->setFieldOfView(fieldOfView);
+}
+
+void TerrainView::setOrbitLookSpeed(double speed)
+{
+    m_cameraController->setLookSpeed(speed);
+}
+
+void TerrainView::setOrbitLinealSpeed(double speed)
+{
+    m_cameraController->setLinearSpeed(speed);
+}
+
+void TerrainView::setCamera(const QVector3D position, const QVector3D viewCenter)
+{
+    auto m_camera = m_view->camera();
+    m_camera->setPosition(position);
+    m_camera->setViewCenter(viewCenter);
+}
+
+void TerrainView::resetCamera()
+{
+    m_cameraController->setLinearSpeed(500.0f);
+    m_cameraController->setLookSpeed(180.0f);
+    m_cameraController->camera()->setViewCenter(QVector3D(0, 0, 0));
+    m_cameraController->camera()->setPosition(QVector3D(0, 0, 0));
+}
+
+void TerrainView::setSceneLOD(int levelOfDetail)
+{
+    if (m_lodLevel == levelOfDetail) return;
+    m_lodLevel = levelOfDetail;
+    buildScene();
+}
+
+void TerrainView::setVerticalScale(double scale)
+{
+    if (m_verticalScale == scale) return;
+    m_verticalScale - scale;
+    buildScene();
+}
+
+void TerrainView::setSmoothStatus(bool enabled)
+{
+    if (isSmoothing == enabled) return;
+    isSmoothing = enabled;
+    buildScene();
+}
+
+void TerrainView::setSmoothIterations(int iteration)
+{
+    if (m_smoothIteration == iteration) return;
+    m_smoothIteration = iteration;
+    buildScene();
+}
+
+void TerrainView::rebuildScene()
+{
+    buildScene();
+}
+
+void TerrainView::resetLight()
+{
+    buildScene();
+}
+
+void TerrainView::setIsometricView()
+{
+    auto camera = m_view->camera();
+
+    float dist = maxDim;
+
+    camera->setPosition(QVector3D(dist, dist, dist));
+    camera->setViewCenter(QVector3D(0, 0, 0));
+    camera->setUpVector(QVector3D(0.0f, 0.0f, 1.0f));
+}
+
+void TerrainView::setTopView()
+{
+    auto m_camera = m_view->camera();
+    m_camera->setPosition(QVector3D(0, 0, maxDim * 3.0f));
+    m_camera->setViewCenter(QVector3D(0, 0, 0));
+}
+
+void TerrainView::buildScene()
+{
+    if(is_uninitialized(m_data)) return;
+    clearScene();
+
+    auto data = m_data.lock();
+    if (!data)
+        return;
+
+    Core::Visualization::TerrainMesh mesh(data, m_verticalScale, m_lodLevel);
+    mesh.setSmooth(isSmoothing);
+    mesh.setSmoothIterations(m_smoothIteration);
+
+    auto* geometry = Core::Visualization::TerrainGeometryBuilder::build(mesh, m_rootEntity);
+
+    auto* geometryRenderer = new Qt3DRender::QGeometryRenderer(m_rootEntity);
+    geometryRenderer->setGeometry(geometry);
+    geometryRenderer->setPrimitiveType(Qt3DRender::QGeometryRenderer::Triangles);
+
+    auto perVertexMaterial = new Qt3DExtras::QPerVertexColorMaterial(m_rootEntity);
+    
+    float cx = data->getWidth() / 2.0f;
+    float cy = data->getHeight() / 2.0f;
+    float cz = (data->getMinElevation() + data->getMaxElevation()) / 2.0f;
+
+    auto* transform = new Qt3DCore::QTransform(m_rootEntity);
+    transform->setTranslation(QVector3D(-cx, -cy, -cz));
+
+    m_terrainEntity = new Qt3DCore::QEntity(m_rootEntity);
+    m_terrainEntity->addComponent(geometryRenderer);
+    m_terrainEntity->addComponent(perVertexMaterial);
+    m_terrainEntity->addComponent(transform);
+
+    maxDim = std::max(data->getWidth(), data->getHeight());
+
+    auto m_camera = m_view->camera();
+    m_camera->setPosition(QVector3D(0, 0, maxDim * 3.0f));
+    m_camera->setViewCenter(QVector3D(0, 0, 0));
+}
+
+void TerrainView::clearScene()
+{
+    if (m_terrainEntity)
+    {
+        delete m_terrainEntity;
+        m_terrainEntity = nullptr;
+    }
+}
+
+TerrainView::~TerrainView()
+{
+	delete m_rootEntity;
+}
+
