@@ -15,11 +15,8 @@
 #include <Qt3DCore/QTransform>
 #include <Qt3DRender/QGeometryRenderer>
 #include <Qt3DRender/QCamera>
-#include <Qt3DRender/QShaderProgram>
-#include <Qt3DRender/QRenderPass>
-#include <Qt3DRender/QTechnique>
-#include <Qt3DRender/QGraphicsApiFilter>
-#include <Qt3DRender/QParameter>
+#include <Qt3DRender/QCullFace>
+#include <Qt3DRender/QRenderStateSet>
 
 #include "../core/ElevationData.h"
 #include "../core/TerrainMesh.h"

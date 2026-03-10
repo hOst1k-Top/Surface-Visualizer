@@ -26,26 +26,6 @@ int main(int argc, char* argv[])
     app.setStyle("fusion");
     
     try {
-        std::unique_ptr<Core::Datasource::IDataSource> source;
-
-        if (argc > 1) source = std::make_unique<Core::Datasource::FileDataSource>(argv[1]);
-        else source = std::make_unique<Core::Datasource::QtResourceDataSource>(":/sample/Minsk.tif");
-        
-        Core::Data::GeoTiffReader reader(std::move(source));
-        auto elevData = reader.getElevationData();
-
-        Processing::TerrainRenderer renderer;
-        QDir().mkpath("output");
-
-        auto saveImage = [&](const QImage& img, const QString& name) {
-            img.save("output/" + name);
-        };
-
-        saveImage(renderer.render(elevData, Processing::RenderMode::ColorMap), "colormap.png");
-        saveImage(renderer.render(elevData, Processing::RenderMode::Hillshade), "hillshade.png");
-        saveImage(renderer.render(elevData, Processing::RenderMode::HillshadeColor), "hillshade_color.png");
-        spdlog::info("All render modes generated successfully.");
-
         SurfaceVisualizer* view = new SurfaceVisualizer();
         view->resize(1280, 720);
         view->show();

@@ -155,12 +155,10 @@ void TerrainView::buildScene()
     m_terrainEntity->addComponent(geometryRenderer);
     m_terrainEntity->addComponent(perVertexMaterial);
     m_terrainEntity->addComponent(transform);
-
+    
     maxDim = std::max(data->getWidth(), data->getHeight());
 
-    auto m_camera = m_view->camera();
-    m_camera->setPosition(QVector3D(0, 0, maxDim * 3.0f));
-    m_camera->setViewCenter(QVector3D(0, 0, 0));
+    setTopView();
 }
 
 void TerrainView::clearScene()
