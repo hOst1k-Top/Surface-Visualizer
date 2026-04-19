@@ -123,6 +123,20 @@ void TerrainView::setTopView()
     m_camera->setViewCenter(QVector3D(0, 0, 0));
 }
 
+void TerrainView::setColorScheme(Enums::ColorScheme scheme)
+{
+    if (m_colorScheme == scheme) return;
+    m_colorScheme = scheme;
+    buildScene();
+}
+
+void TerrainView::setColorMode(Enums::ColorMode mode)
+{
+    if (m_colorMode == mode) return;
+    m_colorMode = mode;
+    buildScene();
+}
+
 void TerrainView::buildScene()
 {
     if(is_uninitialized(m_data)) return;
@@ -135,6 +149,9 @@ void TerrainView::buildScene()
     Core::Visualization::TerrainMesh mesh(data, m_verticalScale, m_lodLevel);
     mesh.setSmooth(isSmoothing);
     mesh.setSmoothIterations(m_smoothIteration);
+
+    mesh.setColorMode(m_colorMode);
+    mesh.setColorScheme(m_colorScheme);
 
     auto* geometry = Core::Visualization::TerrainGeometryBuilder::build(mesh, m_rootEntity);
 

@@ -7,6 +7,48 @@ SurfaceVisualizer::SurfaceVisualizer(QWidget *parent)
 {
 	ui->setupUi(this);
 
+	auto elevation = ui->elevationMode;
+	elevation->setId(ui->elevation_Absolute, 1);
+	elevation->setId(ui->elevation_Relative, 2);
+
+	QObject::connect(elevation, &QButtonGroup::idClicked, [this](int id) {
+		switch (id)
+		{
+		case 1:
+			ui->terrain->setColorMode(Enums::ColorMode::Absolute);
+			break;
+		case 2:
+		default:
+			ui->terrain->setColorMode(Enums::ColorMode::Relative);
+			break;
+		}
+	});
+
+	auto colorMode = ui->colorMode;
+	colorMode->setId(ui->mode_Grayscale, 1);
+	colorMode->setId(ui->mode_Terrain, 2);
+	colorMode->setId(ui->mode_Atlas, 3);
+	colorMode->setId(ui->mode_Hypsometric, 4);
+
+	QObject::connect(colorMode, &QButtonGroup::idClicked, [this](int id) {
+		switch (id)
+		{
+		case 1:
+			ui->terrain->setColorScheme(Enums::ColorScheme::Grayscale);
+			break;
+		case 2:
+		default:
+			ui->terrain->setColorScheme(Enums::ColorScheme::Terrain);
+			break;
+		case 3:
+			ui->terrain->setColorScheme(Enums::ColorScheme::Atlas);
+			break;
+		case 4:
+			ui->terrain->setColorScheme(Enums::ColorScheme::Hypsometric);
+			break;
+		}
+	});
+
 	QObject::connect(ui->terrain, &TerrainView::elevationUpdated, [this]() {
 		ui->renderPreview->setPixmap(QPixmap().fromImage(generatePriview(ui->renderModeSetting->currentIndex())));
 	});
@@ -44,8 +86,7 @@ SurfaceVisualizer::SurfaceVisualizer(QWidget *parent)
 	});
 
 	QObject::connect(ui->actionRebuild_Mesh, &QAction::triggered, ui->terrain, &TerrainView::rebuildScene);
-	// TODO: Lights reset
-
+	
 	QObject::connect(ui->actionTop_View, &QAction::triggered, ui->terrain, &TerrainView::setTopView);
 	QObject::connect(ui->actionIsometric_View, &QAction::triggered, ui->terrain, &TerrainView::setIsometricView);
 	QObject::connect(ui->actionReset, &QAction::triggered, ui->terrain, &TerrainView::resetCamera);

@@ -11,6 +11,11 @@
 namespace Enums
 {
     enum class ColorScheme;
+    enum class ColorMode
+    {
+        Absolute,
+        Relative
+    };
 }
 
 namespace Processing 
@@ -43,7 +48,9 @@ namespace Core {
             void setVerticalScale(float targetScale);
             void setSmooth(bool enabled);
             void setSmoothIterations(int iteration);
-
+            void setColorMode(Enums::ColorMode mode);
+            void setColorScheme(Enums::ColorScheme scheme);
+            
             const std::vector<Vertex>& vertices() const { return m_vertices; }
             const std::vector<unsigned int>& indices() const { return m_indices; }
             
@@ -64,13 +71,14 @@ namespace Core {
             std::vector<unsigned int> m_indices;
             std::shared_ptr<ElevationData> m_elev;
             Processing::ColorMapper m_colorMapper;
+            Enums::ColorMode m_currentMode;
 
             float m_verticalScale;
             int m_lodLevel, m_smoothIterations;
             bool isSmooth;
 
             void processMesh();
-            void smooth(int iterations = 1);   // (Laplacian smoothing)
+            void smooth(int iterations = 1);
             void recalculateNormals();
         };
     }
