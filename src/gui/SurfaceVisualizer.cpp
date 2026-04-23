@@ -10,6 +10,7 @@ SurfaceVisualizer::SurfaceVisualizer(QWidget *parent)
 	auto elevation = ui->elevationMode;
 	elevation->setId(ui->elevation_Absolute, 1);
 	elevation->setId(ui->elevation_Relative, 2);
+	elevation->setId(ui->elevation_Texture, 3);
 
 	QObject::connect(elevation, &QButtonGroup::idClicked, [this](int id) {
 		switch (id)
@@ -18,8 +19,11 @@ SurfaceVisualizer::SurfaceVisualizer(QWidget *parent)
 			ui->terrain->setColorMode(Enums::ColorMode::Absolute);
 			break;
 		case 2:
-		default:
 			ui->terrain->setColorMode(Enums::ColorMode::Relative);
+			break;
+		case 3:
+			ui->terrain->setColorMode(Enums::ColorMode::Texture);
+		default:
 			break;
 		}
 	});

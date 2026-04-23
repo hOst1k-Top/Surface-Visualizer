@@ -5,22 +5,27 @@
 #include <QVBoxLayout>
 #include <QUrl>
 #include <QTimer>
+#include <QDir>
 
 #include <Qt3DExtras/Qt3DWindow>
 #include <Qt3DExtras/QOrbitCameraController>
 #include <Qt3DExtras/QPhongMaterial>
 #include <Qt3DExtras/QForwardRenderer>
 #include <Qt3DExtras/QPerVertexColorMaterial>
+#include <Qt3DExtras/qdiffusemapmaterial>
 #include <Qt3DCore/QEntity>
 #include <Qt3DCore/QTransform>
 #include <Qt3DRender/QGeometryRenderer>
 #include <Qt3DRender/QCamera>
 #include <Qt3DRender/QCullFace>
 #include <Qt3DRender/QRenderStateSet>
+#include <Qt3DRender/QTexture>
 
 #include "../core/ElevationData.h"
 #include "../core/TerrainMesh.h"
 #include "../core/TerrainGeometryBuilder.h"
+#include "../utils/ElevationCoordMapper.hpp"
+#include "../utils/OSMTileProvider.h"
 
 namespace Core::Data {
     class ElevationData;

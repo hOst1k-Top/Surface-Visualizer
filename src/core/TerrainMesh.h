@@ -14,7 +14,8 @@ namespace Enums
     enum class ColorMode
     {
         Absolute,
-        Relative
+        Relative,
+        Texture
     };
 }
 

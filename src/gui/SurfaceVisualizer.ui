@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>925</width>
-    <height>671</height>
+    <height>755</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -177,7 +177,7 @@
        </property>
       </widget>
      </item>
-     <item row="13" column="0" colspan="2">
+     <item row="14" column="0" colspan="2">
       <widget class="QLabel" name="label_6">
        <property name="font">
         <font>
@@ -192,14 +192,14 @@
        </property>
       </widget>
      </item>
-     <item row="14" column="0">
+     <item row="15" column="0">
       <widget class="QLabel" name="label_7">
        <property name="text">
         <string>FOV</string>
        </property>
       </widget>
      </item>
-     <item row="14" column="1">
+     <item row="15" column="1">
       <widget class="QDoubleSpinBox" name="fovSetting">
        <property name="wrapping">
         <bool>false</bool>
@@ -218,14 +218,14 @@
        </property>
       </widget>
      </item>
-     <item row="15" column="0">
+     <item row="16" column="0">
       <widget class="QLabel" name="label_8">
        <property name="text">
         <string>Move Speed</string>
        </property>
       </widget>
      </item>
-     <item row="15" column="1">
+     <item row="16" column="1">
       <widget class="QDoubleSpinBox" name="moveSpeedSetting">
        <property name="minimum">
         <double>10.000000000000000</double>
@@ -241,14 +241,14 @@
        </property>
       </widget>
      </item>
-     <item row="16" column="0">
+     <item row="17" column="0">
       <widget class="QLabel" name="label_9">
        <property name="text">
         <string>Look Speed</string>
        </property>
       </widget>
      </item>
-     <item row="16" column="1">
+     <item row="17" column="1">
       <widget class="QDoubleSpinBox" name="lookSpeedSetting">
        <property name="minimum">
         <double>10.000000000000000</double>
@@ -261,14 +261,14 @@
        </property>
       </widget>
      </item>
-     <item row="17" column="0" colspan="2">
+     <item row="18" column="0" colspan="2">
       <widget class="QPushButton" name="resetCameraButton">
        <property name="text">
         <string>Reset Camera</string>
        </property>
       </widget>
      </item>
-     <item row="18" column="0" colspan="2">
+     <item row="19" column="0" colspan="2">
       <widget class="QLabel" name="label_10">
        <property name="font">
         <font>
@@ -283,35 +283,35 @@
        </property>
       </widget>
      </item>
-     <item row="19" column="0">
+     <item row="20" column="0">
       <widget class="QLabel" name="label_11">
        <property name="text">
         <string>Wireframe</string>
        </property>
       </widget>
      </item>
-     <item row="19" column="1">
+     <item row="20" column="1">
       <widget class="QCheckBox" name="wireFrameDisplaySetting">
        <property name="text">
         <string>Enabled</string>
        </property>
       </widget>
      </item>
-     <item row="20" column="0">
+     <item row="21" column="0">
       <widget class="QLabel" name="label_12">
        <property name="text">
         <string>Normals</string>
        </property>
       </widget>
      </item>
-     <item row="20" column="1">
+     <item row="21" column="1">
       <widget class="QCheckBox" name="normalsDisplaySetting">
        <property name="text">
         <string>Enabled</string>
        </property>
       </widget>
      </item>
-     <item row="23" column="0" colspan="2">
+     <item row="24" column="0" colspan="2">
       <widget class="QLabel" name="label_13">
        <property name="font">
         <font>
@@ -326,14 +326,14 @@
        </property>
       </widget>
      </item>
-     <item row="24" column="0">
+     <item row="25" column="0">
       <widget class="QLabel" name="label_14">
        <property name="text">
         <string>Render Mode</string>
        </property>
       </widget>
      </item>
-     <item row="24" column="1">
+     <item row="25" column="1">
       <widget class="QComboBox" name="renderModeSetting">
        <item>
         <property name="text">
@@ -352,7 +352,7 @@
        </item>
       </widget>
      </item>
-     <item row="25" column="0" colspan="2">
+     <item row="26" column="0" colspan="2">
       <widget class="QLabel" name="renderPreview">
        <property name="text">
         <string notr="true"/>
@@ -392,7 +392,7 @@
        </attribute>
       </widget>
      </item>
-     <item row="8" column="0" colspan="2">
+     <item row="9" column="0" colspan="2">
       <widget class="QLabel" name="label_15">
        <property name="font">
         <font/>
@@ -405,7 +405,7 @@
        </property>
       </widget>
      </item>
-     <item row="9" column="0" colspan="2">
+     <item row="10" column="0" colspan="2">
       <widget class="QRadioButton" name="mode_Grayscale">
        <property name="text">
         <string>Grayscale</string>
@@ -415,7 +415,7 @@
        </attribute>
       </widget>
      </item>
-     <item row="10" column="0" colspan="2">
+     <item row="11" column="0" colspan="2">
       <widget class="QRadioButton" name="mode_Terrain">
        <property name="text">
         <string>Terrain</string>
@@ -428,7 +428,7 @@
        </attribute>
       </widget>
      </item>
-     <item row="11" column="0" colspan="2">
+     <item row="12" column="0" colspan="2">
       <widget class="QRadioButton" name="mode_Atlas">
        <property name="text">
         <string>Atlas</string>
@@ -438,13 +438,23 @@
        </attribute>
       </widget>
      </item>
-     <item row="12" column="0" colspan="2">
+     <item row="13" column="0" colspan="2">
       <widget class="QRadioButton" name="mode_Hypsometric">
        <property name="text">
         <string>Hypsometric</string>
        </property>
        <attribute name="buttonGroup">
         <string notr="true">colorMode</string>
+       </attribute>
+      </widget>
+     </item>
+     <item row="8" column="0">
+      <widget class="QRadioButton" name="elevation_Texture">
+       <property name="text">
+        <string>Texture</string>
+       </property>
+       <attribute name="buttonGroup">
+        <string notr="true">elevationMode</string>
        </attribute>
       </widget>
      </item>

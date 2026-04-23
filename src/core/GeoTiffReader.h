@@ -79,7 +79,7 @@ namespace Core {
         private:
             using GDALDatasetPtr = std::unique_ptr<GDALDataset, decltype(&GDALClose)>;
             static void ensureGdalInitialized();
-            
+            bool applyGeoBounds(std::shared_ptr<ElevationData> elevData);
             bool read();
             bool readMetadata();
             bool readStatistics(GDALRasterBand* band);
