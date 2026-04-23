@@ -34,6 +34,7 @@ QImage TerrainRenderer::render(
             return renderHillshadeColor(*elevData);
         default:
             spdlog::warn("Unknown render mode");
+            return QImage();
         }
     }
     else

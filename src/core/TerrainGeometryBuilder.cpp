@@ -55,6 +55,16 @@ Qt3DCore::QGeometry* Core::Visualization::TerrainGeometryBuilder::build(const Co
     colorAttr->setBuffer(vertexBuffer);
     geometry->addAttribute(colorAttr);
 
+    auto* uvAttr = new Qt3DCore::QAttribute(geometry);
+    uvAttr->setName(Qt3DCore::QAttribute::defaultTextureCoordinateAttributeName());
+    uvAttr->setVertexBaseType(Qt3DCore::QAttribute::Float);
+    uvAttr->setVertexSize(2);
+    uvAttr->setByteOffset(offsetof(Vertex, uv));
+    uvAttr->setByteStride(stride);
+    uvAttr->setCount(vertices.size());
+    uvAttr->setBuffer(vertexBuffer);
+    geometry->addAttribute(uvAttr);
+
     auto* indexAttr = new Qt3DCore::QAttribute(geometry);
     indexAttr->setAttributeType(Qt3DCore::QAttribute::IndexAttribute);
     indexAttr->setVertexBaseType(Qt3DCore::QAttribute::UnsignedInt);

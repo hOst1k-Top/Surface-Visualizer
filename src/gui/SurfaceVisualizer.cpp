@@ -120,7 +120,7 @@ QImage SurfaceVisualizer::generatePriview(int index)
 		return render.render(reader.getElevationData(), Processing::RenderMode::ColorMap);
 	case 1:
 		return render.render(reader.getElevationData(), Processing::RenderMode::Hillshade);
-	case 3:
+	case 2:
 		return render.render(reader.getElevationData(), Processing::RenderMode::HillshadeColor);
 	default:
 		return QImage();

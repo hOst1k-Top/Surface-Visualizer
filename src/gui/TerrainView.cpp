@@ -77,7 +77,7 @@ void TerrainView::setSceneLOD(int levelOfDetail)
 void TerrainView::setVerticalScale(double scale)
 {
     if (m_verticalScale == scale) return;
-    m_verticalScale - scale;
+    m_verticalScale = scale;
     buildScene();
 }
 

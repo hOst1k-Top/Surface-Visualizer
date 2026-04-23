@@ -31,10 +31,12 @@ namespace Core {
             QVector3D position;
             QVector3D normal;
             QVector3D color;
+            QVector2D uv;
 
             Vertex() = default;
-            Vertex(const QVector3D& pos, const QVector3D& norm = QVector3D(0, 1, 0), const QVector3D& col = QVector3D(1, 1, 1))
-                : position(pos), normal(norm), color(col) {
+            Vertex(const QVector3D& pos, const QVector3D& norm = QVector3D(0, 1, 0), const QVector3D& col = QVector3D(1, 1, 1), const QVector2D& texture = QVector2D(1,1))
+                : position(pos), normal(norm), color(col), uv(texture) 
+            {
             }
         };
 
