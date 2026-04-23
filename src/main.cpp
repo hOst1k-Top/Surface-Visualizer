@@ -1,17 +1,11 @@
 #include "core/Logger.hpp"
-#include "core/GeoTiffReader.h"
-#include "core/ElevationData.h"
-#include "processing/TerrainRenderer.h"
-#include "core/TerrainMesh.h"
-#include "core/TerrainGeometryBuilder.h"
-#include "core/FileDataSource.hpp"
-#include "core/QtResourceDataSource.hpp"
 #include "gui/SurfaceVisualizer.h"
 
 #include <iostream>
 #include <QApplication>
 #include <QDir>
 #include <QImage>
+#include <QTranslator>
 
 int main(int argc, char* argv[])
 {
@@ -24,6 +18,10 @@ int main(int argc, char* argv[])
 #endif
     app.setWindowIcon(QIcon(":/icon/256px.png"));
     app.setStyle("fusion");
+
+    QTranslator translator;
+    translator.load(QString("GeoSurface") + "_" + QLocale::system().name());
+    app.installTranslator(&translator);
     
     try {
         SurfaceVisualizer* view = new SurfaceVisualizer();
