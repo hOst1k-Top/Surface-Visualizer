@@ -76,7 +76,6 @@ float ElevationData::getInterpolated(float x, float y) const {
         return getElevation(clampedX, clampedY);
     }
 
-    // Веса интерполяции
     float wx = x - x0;
     float wy = y - y0;
 
@@ -93,7 +92,6 @@ float ElevationData::getInterpolated(float x, float y) const {
         return std::numeric_limits<float>::quiet_NaN();
     }
 
-    // Билинейная интерполяция
     float v0 = v00 * (1.0f - wx) + v10 * wx;
     float v1 = v01 * (1.0f - wx) + v11 * wx;
 

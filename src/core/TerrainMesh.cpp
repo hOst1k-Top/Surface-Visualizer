@@ -4,30 +4,36 @@ using Core::Data::ElevationData;
 
 Core::Visualization::TerrainMesh::TerrainMesh(float verticalScale, int lodLevel, Enums::ColorScheme scheme) :
     m_smoothIterations(2),
-    isSmooth(false)
+    isSmooth(false),
+    m_currentMode(Enums::ColorMode::Relative)
 {
     setVerticalScale(verticalScale);
     setLodLevel(lodLevel);
-    m_colorMapper.setColorScheme(scheme);
+    setColorScheme(scheme);
 }
 
 
 Core::Visualization::TerrainMesh::TerrainMesh(const std::shared_ptr<ElevationData>& elevData, float verticalScale, int lodLevel, Enums::ColorScheme scheme) :
     m_smoothIterations(2),
-    isSmooth(false)
+    isSmooth(false),
+    m_currentMode(Enums::ColorMode::Relative)
 {
     setVerticalScale(verticalScale);
     setLodLevel(lodLevel);
-    m_colorMapper.setColorScheme(scheme);
+    setColorScheme(scheme);
     setData(elevData);
 }
 
 void Core::Visualization::TerrainMesh::setData(const std::shared_ptr<ElevationData>& elevData)
 {
     m_elev.reset();
-	m_elev = elevData;
-    m_colorMapper.setRange(elevData->getMinElevation(),
-        elevData->getMaxElevation());
+    m_elev = elevData;
+
+    if (m_currentMode == Enums::ColorMode::Relative) {
+        m_colorMapper.setRange(elevData->getMinElevation(),
+            elevData->getMaxElevation());
+    }
+    else if (m_currentMode == Enums::ColorMode::Absolute) m_colorMapper.setRange(-500, 8849);
 	processMesh();
 }
 
@@ -61,6 +67,27 @@ void Core::Visualization::TerrainMesh::setSmoothIterations(int iteration)
     if (m_smoothIterations == iteration) return;
     m_smoothIterations = iteration < 0 ? 0 : iteration;
     spdlog::debug("Set smooth iteration count to: {}", m_smoothIterations);
+    processMesh();
+}
+
+void Core::Visualization::TerrainMesh::setColorMode(Enums::ColorMode mode)
+{
+    switch (mode)
+    {
+    case Enums::ColorMode::Absolute:
+        m_colorMapper.setRange(-500, 8849);
+        break;
+    case Enums::ColorMode::Relative:
+    default:
+        m_colorMapper.setRange(m_elev->getMinElevation(), m_elev->getMaxElevation());
+        break;
+    }
+    processMesh();
+}
+
+void Core::Visualization::TerrainMesh::setColorScheme(Enums::ColorScheme scheme)
+{
+    m_colorMapper.setColorScheme(scheme);
     processMesh();
 }
 
@@ -171,13 +198,16 @@ void Core::Visualization::TerrainMesh::processMesh()
     for (int row = 0; row < height; row += step) {
         for (int col = 0; col < width; col += step) {
             float z = m_elev->getElevation(col, row) * m_verticalScale;
+            float u = static_cast<float>(col) / (width - 1);
+            float v = static_cast<float>(row) / (height - 1);
 
             QColor vertexColor = m_colorMapper.mapValueToColor(z);
 
             m_vertices.push_back(Vertex(
                 QVector3D(col, row, z),
                 QVector3D(0,1,0),
-                QVector3D(vertexColor.redF(), vertexColor.greenF(), vertexColor.blueF())
+                QVector3D(vertexColor.redF(), vertexColor.greenF(), vertexColor.blueF()),
+                QVector2D(u, v)
             ));
         }
     }

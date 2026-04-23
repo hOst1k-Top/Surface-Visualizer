@@ -77,7 +77,7 @@ void TerrainView::setSceneLOD(int levelOfDetail)
 void TerrainView::setVerticalScale(double scale)
 {
     if (m_verticalScale == scale) return;
-    m_verticalScale - scale;
+    m_verticalScale = scale;
     buildScene();
 }
 
@@ -123,6 +123,20 @@ void TerrainView::setTopView()
     m_camera->setViewCenter(QVector3D(0, 0, 0));
 }
 
+void TerrainView::setColorScheme(Enums::ColorScheme scheme)
+{
+    if (m_colorScheme == scheme) return;
+    m_colorScheme = scheme;
+    buildScene();
+}
+
+void TerrainView::setColorMode(Enums::ColorMode mode)
+{
+    if (m_colorMode == mode) return;
+    m_colorMode = mode;
+    buildScene();
+}
+
 void TerrainView::buildScene()
 {
     if(is_uninitialized(m_data)) return;
@@ -136,14 +150,47 @@ void TerrainView::buildScene()
     mesh.setSmooth(isSmoothing);
     mesh.setSmoothIterations(m_smoothIteration);
 
+    mesh.setColorMode(m_colorMode);
+    mesh.setColorScheme(m_colorScheme);
+
     auto* geometry = Core::Visualization::TerrainGeometryBuilder::build(mesh, m_rootEntity);
 
     auto* geometryRenderer = new Qt3DRender::QGeometryRenderer(m_rootEntity);
     geometryRenderer->setGeometry(geometry);
     geometryRenderer->setPrimitiveType(Qt3DRender::QGeometryRenderer::Triangles);
 
-    auto perVertexMaterial = new Qt3DExtras::QPerVertexColorMaterial(m_rootEntity);
-    
+    Qt3DCore::QComponent* material = nullptr;
+
+    switch (m_colorMode)
+    {
+    case Enums::ColorMode::Absolute:
+    case Enums::ColorMode::Relative:
+    default:
+        material = new Qt3DExtras::QPerVertexColorMaterial(m_rootEntity);
+        break;
+    case Enums::ColorMode::Texture:
+    {
+        auto mat = new Qt3DExtras::QDiffuseMapMaterial(m_rootEntity);
+
+        Core::Utils::OSMTileProvider osm;
+        QImage textureImage = osm.buildTexture(data->getBounds(), 12);
+
+        QString path = QDir::temp().filePath("terrain_texture.png");
+        textureImage.save(path);
+
+        auto texture = new Qt3DRender::QTexture2D(mat);
+        auto img = new Qt3DRender::QTextureImage(texture);
+
+        img->setSource(QUrl::fromLocalFile(path));
+        texture->addTextureImage(img);
+
+        mat->setDiffuse(texture);
+
+        material = mat;
+        break;
+    }
+    };
+
     float cx = data->getWidth() / 2.0f;
     float cy = data->getHeight() / 2.0f;
     float cz = (data->getMinElevation() + data->getMaxElevation()) / 2.0f;
@@ -153,14 +200,12 @@ void TerrainView::buildScene()
 
     m_terrainEntity = new Qt3DCore::QEntity(m_rootEntity);
     m_terrainEntity->addComponent(geometryRenderer);
-    m_terrainEntity->addComponent(perVertexMaterial);
+    m_terrainEntity->addComponent(material);
     m_terrainEntity->addComponent(transform);
-
+    
     maxDim = std::max(data->getWidth(), data->getHeight());
 
-    auto m_camera = m_view->camera();
-    m_camera->setPosition(QVector3D(0, 0, maxDim * 3.0f));
-    m_camera->setViewCenter(QVector3D(0, 0, 0));
+    setTopView();
 }
 
 void TerrainView::clearScene()

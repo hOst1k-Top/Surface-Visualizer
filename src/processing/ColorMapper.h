@@ -29,6 +29,8 @@ namespace Processing {
         QColor mapValueToColor(float value) const;
 
         void setRange(float minValue, float maxValue);
+        void setMinValue(float minValue);
+        void setMaxValue(float maxValue);
         float getMinValue() const { return m_minValue; }
         float getMaxValue() const { return m_maxValue; }
 

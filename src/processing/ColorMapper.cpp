@@ -49,6 +49,20 @@ void Processing::ColorMapper::setRange(float minValue, float maxValue)
     spdlog::debug("ColorMapper range set to [{}, {}]", minValue, maxValue);
 }
 
+void Processing::ColorMapper::setMinValue(float minValue)
+{
+    m_minValue == minValue;
+
+    spdlog::debug("Color mapper range minium set to {}", minValue);
+}
+
+void Processing::ColorMapper::setMaxValue(float maxValue)
+{
+    m_maxValue = maxValue;
+
+    spdlog::debug("Color mapper range maxium set to {}", maxValue);
+}
+
 void Processing::ColorMapper::setColorScheme(ColorScheme scheme)
 {
     m_scheme = scheme;

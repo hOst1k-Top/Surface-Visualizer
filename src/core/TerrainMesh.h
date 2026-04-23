@@ -11,6 +11,12 @@
 namespace Enums
 {
     enum class ColorScheme;
+    enum class ColorMode
+    {
+        Absolute,
+        Relative,
+        Texture
+    };
 }
 
 namespace Processing 
@@ -26,10 +32,12 @@ namespace Core {
             QVector3D position;
             QVector3D normal;
             QVector3D color;
+            QVector2D uv;
 
             Vertex() = default;
-            Vertex(const QVector3D& pos, const QVector3D& norm = QVector3D(0, 1, 0), const QVector3D& col = QVector3D(1, 1, 1))
-                : position(pos), normal(norm), color(col) {
+            Vertex(const QVector3D& pos, const QVector3D& norm = QVector3D(0, 1, 0), const QVector3D& col = QVector3D(1, 1, 1), const QVector2D& texture = QVector2D(1,1))
+                : position(pos), normal(norm), color(col), uv(texture) 
+            {
             }
         };
 
@@ -43,7 +51,9 @@ namespace Core {
             void setVerticalScale(float targetScale);
             void setSmooth(bool enabled);
             void setSmoothIterations(int iteration);
-
+            void setColorMode(Enums::ColorMode mode);
+            void setColorScheme(Enums::ColorScheme scheme);
+            
             const std::vector<Vertex>& vertices() const { return m_vertices; }
             const std::vector<unsigned int>& indices() const { return m_indices; }
             
@@ -64,13 +74,14 @@ namespace Core {
             std::vector<unsigned int> m_indices;
             std::shared_ptr<ElevationData> m_elev;
             Processing::ColorMapper m_colorMapper;
+            Enums::ColorMode m_currentMode;
 
             float m_verticalScale;
             int m_lodLevel, m_smoothIterations;
             bool isSmooth;
 
             void processMesh();
-            void smooth(int iterations = 1);   // (Laplacian smoothing)
+            void smooth(int iterations = 1);
             void recalculateNormals();
         };
     }

@@ -105,6 +105,11 @@ bool GeoTiffReader::read()
         spdlog::warn("Failed to read statistics (non-critical)");
     }
 
+    if (!applyGeoBounds(elevData))
+    {
+        spdlog::warn("Failed to apply GeoBounds");
+    }
+
     m_elevation = elevData;
 
     spdlog::info("Successfully loaded GeoTIFF ({}x{}, {:.2f} - {:.2f} m)",
@@ -217,4 +222,35 @@ inline void Core::Data::GeoTiffReader::ensureGdalInitialized()
     std::call_once(flag, []() { 
         GDALAllRegister(); 
     });
+}
+
+bool GeoTiffReader::applyGeoBounds(std::shared_ptr<ElevationData> elevData)
+{
+    if (!m_dataset)
+        return false;
+
+    double gt[6];
+    if (m_dataset->GetGeoTransform(gt) != CE_None)
+        return false;
+
+    int width = m_dataset->GetRasterXSize();
+    int height = m_dataset->GetRasterYSize();
+
+    double minX = gt[0];
+    double maxY = gt[3];
+
+    double maxX = gt[0] + width * gt[1] + height * gt[2];
+    double minY = gt[3] + width * gt[4] + height * gt[5];
+
+    double realMinX = std::min(minX, maxX);
+    double realMaxX = std::max(minX, maxX);
+    double realMinY = std::min(minY, maxY);
+    double realMaxY = std::max(minY, maxY);
+
+    spdlog::info("GeoBounds: X[{:.6f}, {:.6f}] Y[{:.6f}, {:.6f}]",
+        realMinX, realMaxX, realMinY, realMaxY);
+
+    elevData->setBounds(realMinX, realMinY, realMaxX, realMaxY);
+
+    return true;
 }
