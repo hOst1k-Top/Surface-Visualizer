@@ -197,11 +197,12 @@ void Core::Visualization::TerrainMesh::processMesh()
 
     for (int row = 0; row < height; row += step) {
         for (int col = 0; col < width; col += step) {
-            float z = m_elev->getElevation(col, row) * m_verticalScale;
             float u = static_cast<float>(col) / (width - 1);
             float v = static_cast<float>(row) / (height - 1);
 
+            float z = m_elev->getElevation(col, row);
             QColor vertexColor = m_colorMapper.mapValueToColor(z);
+            z *= m_verticalScale;
 
             m_vertices.push_back(Vertex(
                 QVector3D(col, row, z),

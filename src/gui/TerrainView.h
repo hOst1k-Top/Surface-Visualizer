@@ -85,7 +85,7 @@ private:
     void clearScene();
 
 private:
-    float m_verticalScale = 0, maxDim = 0.0;
+    float m_verticalScale = 1, maxDim = 0.0;
     int m_smoothIteration, m_lodLevel = 1;
     bool isSmoothing;
     std::weak_ptr<Core::Data::ElevationData> m_data;

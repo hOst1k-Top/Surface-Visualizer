@@ -188,7 +188,15 @@ void TerrainView::buildScene()
     if (!data)
         return;
 
-    m_mesh = std::make_unique<Core::Visualization::TerrainMesh>(data, m_verticalScale, m_lodLevel);
+    float scale = m_verticalScale;
+    if (scale <= 1.0f) {
+        float elevRange = data->getMaxElevation() - data->getMinElevation();
+        float spatialSize = std::max(data->getWidth(), data->getHeight());
+        scale = spatialSize / elevRange * 0.3f;
+        spdlog::debug("Auto vertical scale: {}", scale);
+    }
+
+    m_mesh = std::make_unique<Core::Visualization::TerrainMesh>(data, scale, m_lodLevel);
     m_mesh->setSmooth(isSmoothing);
     m_mesh->setSmoothIterations(m_smoothIteration);
 
