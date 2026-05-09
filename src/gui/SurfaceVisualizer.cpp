@@ -6,26 +6,6 @@ SurfaceVisualizer::SurfaceVisualizer(QWidget *parent)
 {
 	ui->setupUi(this);
 
-	QObject::connect(ui->actionStatistics, &QAction::triggered, [this]() {
-		auto dlg = new ElevationStatsDialog(reader.getElevationData(), this);
-		dlg->setAttribute(Qt::WA_DeleteOnClose);
-		dlg->show();
-	});
-
-	connect(ui->actionScreenshot, &QAction::triggered, [this]() {
-		QString path = QFileDialog::getSaveFileName(
-			this, tr("Save Screenshot"), "", tr("Images (*.png *.jpg)"));
-		if (!path.isEmpty())
-			ui->terrain->saveScreenshot(path);
-	});
-
-	connect(ui->actionOBJ, &QAction::triggered, [this]() {
-		QString path = QFileDialog::getSaveFileName(
-			this, "Export OBJ", "", "Wavefront OBJ (*.obj)");
-		if (!path.isEmpty())
-			TerrainExporter::exportOBJ(ui->terrain->mesh(), path);
-	});
-
 	auto elevation = ui->elevationMode;
 	elevation->setId(ui->elevation_Absolute, 1);
 	elevation->setId(ui->elevation_Relative, 2);
@@ -76,6 +56,14 @@ SurfaceVisualizer::SurfaceVisualizer(QWidget *parent)
 		ui->renderPreview->setPixmap(QPixmap().fromImage(generatePriview(ui->renderModeSetting->currentIndex())));
 	});
 
+	QObject::connect(ui->terrain, &TerrainView::fileDropped, [this](QString path) {
+		if (path.isEmpty()) return;
+
+		if (!QFileInfo::exists(path)) return;
+
+		reader.setSource(std::make_unique<Core::Datasource::FileDataSource>(path.toStdString()));
+		ui->terrain->setElevationData(reader.getElevationData());
+	});
 
 	// ACTIONS
 
@@ -113,6 +101,26 @@ SurfaceVisualizer::SurfaceVisualizer(QWidget *parent)
 	QObject::connect(ui->actionTop_View, &QAction::triggered, ui->terrain, &TerrainView::setTopView);
 	QObject::connect(ui->actionIsometric_View, &QAction::triggered, ui->terrain, &TerrainView::setIsometricView);
 	QObject::connect(ui->actionReset, &QAction::triggered, ui->terrain, &TerrainView::resetCamera);
+
+	QObject::connect(ui->actionStatistics, &QAction::triggered, [this]() {
+		auto dlg = new ElevationStatsDialog(reader.getElevationData(), this);
+		dlg->setAttribute(Qt::WA_DeleteOnClose);
+		dlg->show();
+		});
+
+	connect(ui->actionScreenshot, &QAction::triggered, [this]() {
+		QString path = QFileDialog::getSaveFileName(
+			this, tr("Save Screenshot"), "", tr("Images (*.png *.jpg)"));
+		if (!path.isEmpty())
+			ui->terrain->saveScreenshot(path);
+		});
+
+	connect(ui->actionOBJ, &QAction::triggered, [this]() {
+		QString path = QFileDialog::getSaveFileName(
+			this, "Export OBJ", "", "Wavefront OBJ (*.obj)");
+		if (!path.isEmpty())
+			TerrainExporter::exportOBJ(ui->terrain->mesh(), path);
+		});
 
 	// DOCK PANEL
 

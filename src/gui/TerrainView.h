@@ -6,6 +6,9 @@
 #include <QUrl>
 #include <QTimer>
 #include <QDir>
+#include <QDragEnterEvent>
+#include <QDropEvent>
+#include <QMimeData>
 
 #include <Qt3DExtras/Qt3DWindow>
 #include <Qt3DExtras/QOrbitCameraController>
@@ -70,6 +73,10 @@ public slots:
 
 signals:
     void elevationUpdated();
+    void fileDropped(QString);
+
+protected:
+    bool eventFilter(QObject* obj, QEvent* event) override;
 
 private:
     void buildScene();

@@ -27,6 +27,32 @@ TerrainView::TerrainView(QWidget *parent)
     m_cameraController->setCamera(m_camera);
     m_cameraController->setLinearSpeed(500.0f);
     m_cameraController->setLookSpeed(180.0f);
+
+    setAcceptDrops(true);
+    m_container->setAcceptDrops(true);
+    m_container->installEventFilter(this);
+}
+
+bool TerrainView::eventFilter(QObject* obj, QEvent* event) {
+    if (obj == m_container) {
+        if (event->type() == QEvent::DragEnter) {
+            auto* dragEvent = static_cast<QDragEnterEvent*>(event);
+            if (dragEvent->mimeData()->hasUrls()) {
+                auto url = dragEvent->mimeData()->urls().first();
+                if (url.toLocalFile().endsWith(".tif", Qt::CaseInsensitive)) {
+                    dragEvent->acceptProposedAction();
+                    return true;
+                }
+            }
+        }
+        if (event->type() == QEvent::Drop) {
+            auto* dropEvent = static_cast<QDropEvent*>(event);
+            QString path = dropEvent->mimeData()->urls().first().toLocalFile();
+            emit fileDropped(path);
+            return true;
+        }
+    }
+    return QWidget::eventFilter(obj, event);
 }
 
 void TerrainView::setElevationData(std::weak_ptr<Core::Data::ElevationData> data)
