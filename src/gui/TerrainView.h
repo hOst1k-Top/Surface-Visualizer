@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <QDirectionalLight>
 #include <QWidget>
 #include <QVBoxLayout>
 #include <QUrl>
@@ -70,6 +71,7 @@ public slots:
     void setTopView();
     void setColorScheme(Enums::ColorScheme scheme);
     void setColorMode(Enums::ColorMode mode);
+    void setSunDirection(float azimuth, float altitude);
 
 signals:
     void elevationUpdated();
@@ -96,6 +98,7 @@ private:
 
     Qt3DCore::QEntity* m_rootEntity = nullptr;
     Qt3DCore::QEntity* m_terrainEntity = nullptr;
+    Qt3DRender::QDirectionalLight* m_light = nullptr;
 
     Qt3DExtras::QOrbitCameraController* m_cameraController = nullptr;
     

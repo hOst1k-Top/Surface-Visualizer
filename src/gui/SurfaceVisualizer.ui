@@ -118,9 +118,9 @@
         <property name="geometry">
          <rect>
           <x>0</x>
-          <y>0</y>
+          <y>-46</y>
           <width>234</width>
-          <height>703</height>
+          <height>735</height>
          </rect>
         </property>
         <layout class="QFormLayout" name="formLayout">
@@ -306,7 +306,7 @@
            </attribute>
           </widget>
          </item>
-         <item row="14" column="0" colspan="2">
+         <item row="19" column="0" colspan="2">
           <widget class="QLabel" name="label_6">
            <property name="font">
             <font>
@@ -321,14 +321,14 @@
            </property>
           </widget>
          </item>
-         <item row="15" column="0">
+         <item row="20" column="0">
           <widget class="QLabel" name="label_7">
            <property name="text">
             <string>FOV</string>
            </property>
           </widget>
          </item>
-         <item row="15" column="1">
+         <item row="20" column="1">
           <widget class="QDoubleSpinBox" name="fovSetting">
            <property name="wrapping">
             <bool>false</bool>
@@ -347,14 +347,14 @@
            </property>
           </widget>
          </item>
-         <item row="16" column="0">
+         <item row="21" column="0">
           <widget class="QLabel" name="label_8">
            <property name="text">
             <string>Move Speed</string>
            </property>
           </widget>
          </item>
-         <item row="16" column="1">
+         <item row="21" column="1">
           <widget class="QDoubleSpinBox" name="moveSpeedSetting">
            <property name="minimum">
             <double>10.000000000000000</double>
@@ -370,14 +370,14 @@
            </property>
           </widget>
          </item>
-         <item row="17" column="0">
+         <item row="22" column="0">
           <widget class="QLabel" name="label_9">
            <property name="text">
             <string>Look Speed</string>
            </property>
           </widget>
          </item>
-         <item row="17" column="1">
+         <item row="22" column="1">
           <widget class="QDoubleSpinBox" name="lookSpeedSetting">
            <property name="minimum">
             <double>10.000000000000000</double>
@@ -390,14 +390,14 @@
            </property>
           </widget>
          </item>
-         <item row="18" column="0" colspan="2">
+         <item row="23" column="0" colspan="2">
           <widget class="QPushButton" name="resetCameraButton">
            <property name="text">
             <string>Reset Camera</string>
            </property>
           </widget>
          </item>
-         <item row="19" column="0" colspan="2">
+         <item row="24" column="0" colspan="2">
           <widget class="QLabel" name="label_13">
            <property name="font">
             <font>
@@ -412,14 +412,14 @@
            </property>
           </widget>
          </item>
-         <item row="20" column="0">
+         <item row="25" column="0">
           <widget class="QLabel" name="label_14">
            <property name="text">
             <string>Render Mode</string>
            </property>
           </widget>
          </item>
-         <item row="20" column="1">
+         <item row="25" column="1">
           <widget class="QComboBox" name="renderModeSetting">
            <item>
             <property name="text">
@@ -438,10 +438,100 @@
            </item>
           </widget>
          </item>
-         <item row="21" column="0" colspan="2">
+         <item row="26" column="0" colspan="2">
           <widget class="QLabel" name="renderPreview">
            <property name="text">
             <string notr="true"/>
+           </property>
+          </widget>
+         </item>
+         <item row="14" column="0" colspan="2">
+          <widget class="QLabel" name="label_10">
+           <property name="text">
+            <string>Sun</string>
+           </property>
+           <property name="alignment">
+            <set>Qt::AlignmentFlag::AlignCenter</set>
+           </property>
+          </widget>
+         </item>
+         <item row="15" column="0">
+          <widget class="QLabel" name="label_11">
+           <property name="text">
+            <string>Mode</string>
+           </property>
+          </widget>
+         </item>
+         <item row="15" column="1">
+          <widget class="QComboBox" name="sunModeSetting">
+           <item>
+            <property name="text">
+             <string>Fixed</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Manual</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>System</string>
+            </property>
+           </item>
+          </widget>
+         </item>
+         <item row="16" column="0">
+          <widget class="QLabel" name="time_Label">
+           <property name="text">
+            <string>Time</string>
+           </property>
+          </widget>
+         </item>
+         <item row="16" column="1">
+          <widget class="QTimeEdit" name="sunTimeSetting">
+           <property name="enabled">
+            <bool>false</bool>
+           </property>
+          </widget>
+         </item>
+         <item row="17" column="0">
+          <widget class="QLabel" name="azimuth_Label">
+           <property name="text">
+            <string>Azimuth</string>
+           </property>
+          </widget>
+         </item>
+         <item row="18" column="0">
+          <widget class="QLabel" name="altitude_Label">
+           <property name="text">
+            <string>Altitude</string>
+           </property>
+          </widget>
+         </item>
+         <item row="17" column="1">
+          <widget class="QSlider" name="sunAzimuthSetting">
+           <property name="maximum">
+            <number>360</number>
+           </property>
+           <property name="singleStep">
+            <number>10</number>
+           </property>
+           <property name="orientation">
+            <enum>Qt::Orientation::Horizontal</enum>
+           </property>
+          </widget>
+         </item>
+         <item row="18" column="1">
+          <widget class="QSlider" name="sunAltitudeSetting">
+           <property name="maximum">
+            <number>90</number>
+           </property>
+           <property name="singleStep">
+            <number>5</number>
+           </property>
+           <property name="orientation">
+            <enum>Qt::Orientation::Horizontal</enum>
            </property>
           </widget>
          </item>
@@ -587,7 +677,7 @@
   <slot>resetCamera()</slot>
  </slots>
  <buttongroups>
-  <buttongroup name="colorMode"/>
   <buttongroup name="elevationMode"/>
+  <buttongroup name="colorMode"/>
  </buttongroups>
 </ui>

@@ -163,6 +163,22 @@ void TerrainView::setColorMode(Enums::ColorMode mode)
     buildScene();
 }
 
+void TerrainView::setSunDirection(float azimuth, float altitude)
+{
+    if (!m_light) return;
+
+    float azRad = qDegreesToRadians(azimuth);
+    float altRad = qDegreesToRadians(altitude);
+
+    QVector3D dir(
+        -std::cos(altRad) * std::sin(azRad),
+        -std::cos(altRad) * std::cos(azRad),
+        -std::sin(altRad)
+    );
+
+    m_light->setWorldDirection(dir);
+}
+
 void TerrainView::buildScene()
 {
     if(is_uninitialized(m_data)) return;
@@ -213,6 +229,11 @@ void TerrainView::buildScene()
         mat->setDiffuse(texture);
 
         material = mat;
+
+        auto* lightEntity = new Qt3DCore::QEntity(m_rootEntity);
+        m_light = new Qt3DRender::QDirectionalLight(lightEntity);
+        lightEntity->addComponent(m_light);
+
         break;
     }
     };

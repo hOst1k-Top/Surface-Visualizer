@@ -10,6 +10,7 @@
 #include "../core/GeoTiffReader.h"
 #include "../core/FileDataSource.hpp"
 #include "../utils/TerrainExporter.h"
+#include "../utils/SunController.h"
 
 #include "ElevationStatsDialog.h"
 
@@ -28,6 +29,7 @@ public:
 private:
 	Core::Data::GeoTiffReader reader;
 	Processing::TerrainRenderer render;
+	Core::Utils::SunController* m_sunController = nullptr;
 	Ui::SurfaceVisualizerClass *ui;
 
 	QImage generatePriview(int index);
