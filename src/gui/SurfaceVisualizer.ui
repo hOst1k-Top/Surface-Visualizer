@@ -39,9 +39,17 @@
      </property>
      <addaction name="actionMinsk"/>
     </widget>
+    <widget class="QMenu" name="menuExport">
+     <property name="title">
+      <string>Export</string>
+     </property>
+     <addaction name="actionScreenshot"/>
+     <addaction name="actionOBJ"/>
+    </widget>
     <addaction name="actionOpen"/>
     <addaction name="menuSamples"/>
     <addaction name="actionReload"/>
+    <addaction name="menuExport"/>
     <addaction name="actionExit"/>
    </widget>
    <widget class="QMenu" name="menuView">
@@ -527,6 +535,16 @@
   <action name="actionStatistics">
    <property name="text">
     <string>Statistics</string>
+   </property>
+  </action>
+  <action name="actionScreenshot">
+   <property name="text">
+    <string>Screenshot</string>
+   </property>
+  </action>
+  <action name="actionOBJ">
+   <property name="text">
+    <string>OBJ</string>
    </property>
   </action>
  </widget>

@@ -44,6 +44,12 @@ public:
     ~TerrainView();
 
     void setElevationData(std::weak_ptr<Core::Data::ElevationData> data);
+    void saveScreenshot(const QString& path);
+
+    Core::Visualization::TerrainMesh* mesh()
+    {
+        return m_mesh.get();
+    }
 
 public slots:
     void setFOV(double fieldOfView);
@@ -74,6 +80,7 @@ private:
     int m_smoothIteration, m_lodLevel = 1;
     bool isSmoothing;
     std::weak_ptr<Core::Data::ElevationData> m_data;
+    std::unique_ptr<Core::Visualization::TerrainMesh> m_mesh;
     Enums::ColorMode m_colorMode;
     Enums::ColorScheme m_colorScheme;
 

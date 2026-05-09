@@ -8,6 +8,9 @@
 #include "../core/QtResourceDataSource.hpp"
 #include "../processing/TerrainRenderer.h"
 #include "../core/GeoTiffReader.h"
+#include "../core/FileDataSource.hpp"
+#include "../utils/TerrainExporter.h"
+
 #include "ElevationStatsDialog.h"
 
 QT_BEGIN_NAMESPACE

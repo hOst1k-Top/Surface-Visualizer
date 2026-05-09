@@ -146,14 +146,14 @@ void TerrainView::buildScene()
     if (!data)
         return;
 
-    Core::Visualization::TerrainMesh mesh(data, m_verticalScale, m_lodLevel);
-    mesh.setSmooth(isSmoothing);
-    mesh.setSmoothIterations(m_smoothIteration);
+    m_mesh = std::make_unique<Core::Visualization::TerrainMesh>(data, m_verticalScale, m_lodLevel);
+    m_mesh->setSmooth(isSmoothing);
+    m_mesh->setSmoothIterations(m_smoothIteration);
 
-    mesh.setColorMode(m_colorMode);
-    mesh.setColorScheme(m_colorScheme);
+    m_mesh->setColorMode(m_colorMode);
+    m_mesh->setColorScheme(m_colorScheme);
 
-    auto* geometry = Core::Visualization::TerrainGeometryBuilder::build(mesh, m_rootEntity);
+    auto* geometry = Core::Visualization::TerrainGeometryBuilder::build(*m_mesh, m_rootEntity);
 
     auto* geometryRenderer = new Qt3DRender::QGeometryRenderer(m_rootEntity);
     geometryRenderer->setGeometry(geometry);
@@ -206,6 +206,11 @@ void TerrainView::buildScene()
     maxDim = std::max(data->getWidth(), data->getHeight());
 
     setTopView();
+}
+
+void TerrainView::saveScreenshot(const QString& path) {
+    QPixmap pixmap = m_container->grab();
+    pixmap.save(path);
 }
 
 void TerrainView::clearScene()

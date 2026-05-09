@@ -1,5 +1,4 @@
 #include "SurfaceVisualizer.h"
-#include "../core/FileDataSource.hpp"
 
 SurfaceVisualizer::SurfaceVisualizer(QWidget *parent)
 	: QMainWindow(parent)
@@ -11,6 +10,20 @@ SurfaceVisualizer::SurfaceVisualizer(QWidget *parent)
 		auto dlg = new ElevationStatsDialog(reader.getElevationData(), this);
 		dlg->setAttribute(Qt::WA_DeleteOnClose);
 		dlg->show();
+	});
+
+	connect(ui->actionScreenshot, &QAction::triggered, [this]() {
+		QString path = QFileDialog::getSaveFileName(
+			this, tr("Save Screenshot"), "", tr("Images (*.png *.jpg)"));
+		if (!path.isEmpty())
+			ui->terrain->saveScreenshot(path);
+	});
+
+	connect(ui->actionOBJ, &QAction::triggered, [this]() {
+		QString path = QFileDialog::getSaveFileName(
+			this, "Export OBJ", "", "Wavefront OBJ (*.obj)");
+		if (!path.isEmpty())
+			TerrainExporter::exportOBJ(ui->terrain->mesh(), path);
 	});
 
 	auto elevation = ui->elevationMode;

@@ -8,7 +8,7 @@ ElevationStatsDialog::ElevationStatsDialog(std::shared_ptr<Core::Data::Elevation
 	ui->setupUi(this);
 
 	ui->statsLabel->setText(
-        tr("Min: %1 m\nMax: %2 m\nMean: %3 m\nStdDev: %4 mStdDev: %4 m\nTotal points: %5")
+        tr("Min: %1 m\nMax: %2 m\nMean: %3 m\nStdDev: %4 m\nTotal points: %5")
         .arg(data->getMinElevation(), 0, 'f', 2)
         .arg(data->getMaxElevation(), 0, 'f', 2)
         .arg(data->getMean(), 0, 'f', 2)
