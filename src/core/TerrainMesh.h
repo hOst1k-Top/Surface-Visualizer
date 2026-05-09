@@ -67,7 +67,7 @@ namespace Core {
             int getLodLevel() const { return m_lodLevel; }
 
             void clear();
-
+            void recalculateColors();
             
         private:
             std::vector<Vertex> m_vertices;

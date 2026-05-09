@@ -97,6 +97,26 @@ void Core::Visualization::TerrainMesh::clear()
 	m_indices.clear();
 }
 
+void Core::Visualization::TerrainMesh::recalculateColors()
+{
+    if (!m_elev) return;
+
+    int width = m_elev->getWidth();
+    int height = m_elev->getHeight();
+    int step = 1 << m_lodLevel;
+    int idx = 0;
+
+    for (int row = 0; row < height; row += step) {
+        for (int col = 0; col < width; col += step) {
+            float elevation = m_elev->getElevation(col, row);
+            QColor color = m_colorMapper.mapValueToColor(elevation);
+            m_vertices[idx].color = QVector3D(
+                color.redF(), color.greenF(), color.blueF());
+            idx++;
+        }
+    }
+}
+
 void Core::Visualization::TerrainMesh::smooth(int iterations)
 {
     if (m_vertices.empty())

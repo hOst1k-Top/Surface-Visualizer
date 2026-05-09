@@ -11,6 +11,6 @@ namespace Core::Visualization {
 
     class TerrainGeometryBuilder {
     public:
-        static Qt3DCore::QGeometry* build(const TerrainMesh& mesh, Qt3DCore::QNode* parent = nullptr);
+        static Qt3DCore::QGeometry* build(const TerrainMesh& mesh, Qt3DCore::QNode* parent = nullptr, Qt3DCore::QBuffer** outVertexBuffer = nullptr);
     };
 }

@@ -83,21 +83,25 @@ protected:
 private:
     void buildScene();
     void clearScene();
+    void updateVertexBuffer();
+    Qt3DCore::QComponent* createMaterial();
 
 private:
-    float m_verticalScale = 1, maxDim = 0.0;
-    int m_smoothIteration, m_lodLevel = 1;
-    bool isSmoothing;
+    float m_verticalScale = 1.0f, maxDim = 0.0;
+    int m_smoothIteration = 2, m_lodLevel = 1;
+    bool isSmoothing = false;
     std::weak_ptr<Core::Data::ElevationData> m_data;
     std::unique_ptr<Core::Visualization::TerrainMesh> m_mesh;
-    Enums::ColorMode m_colorMode;
-    Enums::ColorScheme m_colorScheme;
+    Enums::ColorMode m_colorMode = Enums::ColorMode::Relative;
+    Enums::ColorScheme m_colorScheme = Enums::ColorScheme::Terrain;
 
     Qt3DExtras::Qt3DWindow* m_view = nullptr;
     QWidget* m_container = nullptr;
 
     Qt3DCore::QEntity* m_rootEntity = nullptr;
     Qt3DCore::QEntity* m_terrainEntity = nullptr;
+
+    Qt3DCore::QBuffer* m_vertexBuffer = nullptr;
     Qt3DRender::QDirectionalLight* m_light = nullptr;
 
     Qt3DExtras::QOrbitCameraController* m_cameraController = nullptr;
