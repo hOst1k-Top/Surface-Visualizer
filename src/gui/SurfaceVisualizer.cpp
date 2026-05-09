@@ -7,6 +7,12 @@ SurfaceVisualizer::SurfaceVisualizer(QWidget *parent)
 {
 	ui->setupUi(this);
 
+	QObject::connect(ui->actionStatistics, &QAction::triggered, [this]() {
+		auto dlg = new ElevationStatsDialog(reader.getElevationData(), this);
+		dlg->setAttribute(Qt::WA_DeleteOnClose);
+		dlg->show();
+	});
+
 	auto elevation = ui->elevationMode;
 	elevation->setId(ui->elevation_Absolute, 1);
 	elevation->setId(ui->elevation_Relative, 2);
