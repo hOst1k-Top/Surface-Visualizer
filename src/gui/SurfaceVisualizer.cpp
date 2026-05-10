@@ -28,7 +28,9 @@ SurfaceVisualizer::SurfaceVisualizer(QWidget *parent)
 	});
 
 	QObject::connect(ui->terrain, &TerrainView::elevationUpdated, [this]() {
-		ui->renderPreview->setPixmap(QPixmap().fromImage(generatePriview(ui->renderModeSetting->currentIndex())));
+		QPixmap prview = QPixmap().fromImage(generatePriview(ui->renderModeSetting->currentIndex()));
+		if (prview.width() > ui->dockWidgetContents->width()) prview = prview.scaled(ui->dockWidgetContents->width(), ui->dockWidgetContents->height(), Qt::KeepAspectRatio);
+		ui->renderPreview->setPixmap(prview);
 	});
 
 	QObject::connect(ui->terrain, &TerrainView::fileDropped, [this](QString path) {
