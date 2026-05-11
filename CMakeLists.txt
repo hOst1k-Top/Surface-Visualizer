@@ -25,6 +25,7 @@ find_package(Qt${QT_VERSION_MAJOR}
         Core
         Gui
         Widgets
+        Charts
         3DCore 
         3DExtras 
         3DInput 
@@ -60,6 +61,7 @@ target_link_libraries(${PROJECT_NAME}
         Qt::3DExtras
         Qt::3DInput
         Qt::3DRender
+        Qt::Charts
         spdlog::spdlog
         GDAL::GDAL
 )

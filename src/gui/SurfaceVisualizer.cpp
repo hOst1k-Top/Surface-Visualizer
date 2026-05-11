@@ -1,5 +1,4 @@
 #include "SurfaceVisualizer.h"
-#include "../core/FileDataSource.hpp"
 
 SurfaceVisualizer::SurfaceVisualizer(QWidget *parent)
 	: QMainWindow(parent)
@@ -7,61 +6,81 @@ SurfaceVisualizer::SurfaceVisualizer(QWidget *parent)
 {
 	ui->setupUi(this);
 
+	m_sunController = new Core::Utils::SunController(this);
+
 	auto elevation = ui->elevationMode;
-	elevation->setId(ui->elevation_Absolute, 1);
-	elevation->setId(ui->elevation_Relative, 2);
-	elevation->setId(ui->elevation_Texture, 3);
+	elevation->setId(ui->elevation_Absolute, 0);
+	elevation->setId(ui->elevation_Relative, 1);
+	elevation->setId(ui->elevation_Texture, 2);
 
 	QObject::connect(elevation, &QButtonGroup::idClicked, [this](int id) {
-		switch (id)
-		{
-		case 1:
-			ui->terrain->setColorMode(Enums::ColorMode::Absolute);
-			break;
-		case 2:
-			ui->terrain->setColorMode(Enums::ColorMode::Relative);
-			break;
-		case 3:
-			ui->terrain->setColorMode(Enums::ColorMode::Texture);
-		default:
-			break;
-		}
+		ui->terrain->setColorMode(static_cast<Enums::ColorMode>(id));
 	});
 
 	auto colorMode = ui->colorMode;
-	colorMode->setId(ui->mode_Grayscale, 1);
-	colorMode->setId(ui->mode_Terrain, 2);
-	colorMode->setId(ui->mode_Atlas, 3);
-	colorMode->setId(ui->mode_Hypsometric, 4);
+	colorMode->setId(ui->mode_Grayscale, 0);
+	colorMode->setId(ui->mode_Terrain, 1);
+	colorMode->setId(ui->mode_Atlas, 2);
+	colorMode->setId(ui->mode_Hypsometric, 3);
 
 	QObject::connect(colorMode, &QButtonGroup::idClicked, [this](int id) {
-		switch (id)
-		{
-		case 1:
-			ui->terrain->setColorScheme(Enums::ColorScheme::Grayscale);
-			break;
-		case 2:
-		default:
-			ui->terrain->setColorScheme(Enums::ColorScheme::Terrain);
-			break;
-		case 3:
-			ui->terrain->setColorScheme(Enums::ColorScheme::Atlas);
-			break;
-		case 4:
-			ui->terrain->setColorScheme(Enums::ColorScheme::Hypsometric);
-			break;
-		}
+		ui->terrain->setColorScheme(static_cast<Enums::ColorScheme>(id));
 	});
 
 	QObject::connect(ui->terrain, &TerrainView::elevationUpdated, [this]() {
-		ui->renderPreview->setPixmap(QPixmap().fromImage(generatePriview(ui->renderModeSetting->currentIndex())));
+		QPixmap prview = QPixmap().fromImage(generatePriview(ui->renderModeSetting->currentIndex()));
+		if (prview.width() > ui->dockWidgetContents->width()) prview = prview.scaled(ui->dockWidgetContents->width(), ui->dockWidgetContents->height(), Qt::KeepAspectRatio);
+		ui->renderPreview->setPixmap(prview);
 	});
 
+	QObject::connect(ui->terrain, &TerrainView::fileDropped, [this](QString path) {
+		if (path.isEmpty()) return;
+
+		if (!QFileInfo::exists(path)) return;
+
+		reader.setSource(std::make_unique<Core::Datasource::FileDataSource>(path.toStdString()));
+		m_sunController->setLatitude(reader.getGeoTransform(Enums::GeoTransform::UpperLeftY));
+		ui->terrain->setElevationData(reader.getElevationData());
+	});
+
+	// SUN MODE 
+
+	connect(ui->sunModeSetting, &QComboBox::currentIndexChanged, [this](int idx) {
+		m_sunController->setMode(static_cast<Core::Utils::SunController::Mode>(idx));
+		ui->sunTimeSetting->setEnabled(idx == 1);
+		ui->sunAzimuthSetting->setEnabled(idx == 0);
+		ui->sunAltitudeSetting->setEnabled(idx == 0);
+	});
+
+	connect(ui->sunAzimuthSetting, &QSlider::valueChanged, [this](int val) {
+		m_sunController->setFixedAzimuth(static_cast<float>(val));
+	});
+	connect(ui->sunAltitudeSetting, &QSlider::valueChanged, [this](int val) {
+		m_sunController->setFixedAltitude(static_cast<float>(val));
+	});
+
+	connect(ui->sunTimeSetting, &QTimeEdit::timeChanged, [this](QTime time) {
+		m_sunController->setManualTime(time);
+	});
+
+	connect(m_sunController, &Core::Utils::SunController::sunChanged, [this](float az, float alt) {
+		render.hillShader().setLightDirection(az, alt);
+		ui->terrain->setSunDirection(az, alt);
+
+		int idx = ui->renderModeSetting->currentIndex();
+		ui->renderPreview->setPixmap(
+			QPixmap::fromImage(generatePriview(idx)));
+	});
+
+	QObject::connect(ui->terrain, &TerrainView::elevationUpdated, [this]() {
+		ui->terrain->setSunDirection(m_sunController->getAzimuth(), m_sunController->getAltitude());
+	});
 
 	// ACTIONS
 
 	QObject::connect(ui->actionMinsk, &QAction::triggered, [this]() {
 		reader.setSource(std::make_unique<Core::Datasource::QtResourceDataSource>(":/sample/Minsk.tif"));
+		m_sunController->setLatitude(reader.getGeoTransform(Enums::GeoTransform::UpperLeftY));
 		ui->terrain->setElevationData(reader.getElevationData());
 	});
 	QObject::connect(ui->actionOpen, &QAction::triggered, [this]() {
@@ -72,6 +91,7 @@ SurfaceVisualizer::SurfaceVisualizer(QWidget *parent)
 		if (!QFileInfo::exists(filePath)) return;
 
 		reader.setSource(std::make_unique<Core::Datasource::FileDataSource>(filePath.toStdString()));
+		m_sunController->setLatitude(reader.getGeoTransform(Enums::GeoTransform::UpperLeftY));
 		ui->terrain->setElevationData(reader.getElevationData());
 	});
 	QObject::connect(ui->actionReload, &QAction::triggered, [this]() {
@@ -94,6 +114,26 @@ SurfaceVisualizer::SurfaceVisualizer(QWidget *parent)
 	QObject::connect(ui->actionTop_View, &QAction::triggered, ui->terrain, &TerrainView::setTopView);
 	QObject::connect(ui->actionIsometric_View, &QAction::triggered, ui->terrain, &TerrainView::setIsometricView);
 	QObject::connect(ui->actionReset, &QAction::triggered, ui->terrain, &TerrainView::resetCamera);
+
+	QObject::connect(ui->actionStatistics, &QAction::triggered, [this]() {
+		auto dlg = new ElevationStatsDialog(reader.getElevationData(), this);
+		dlg->setAttribute(Qt::WA_DeleteOnClose);
+		dlg->show();
+		});
+
+	connect(ui->actionScreenshot, &QAction::triggered, [this]() {
+		QString path = QFileDialog::getSaveFileName(
+			this, tr("Save Screenshot"), "", tr("Images (*.png *.jpg)"));
+		if (!path.isEmpty())
+			ui->terrain->saveScreenshot(path);
+		});
+
+	connect(ui->actionOBJ, &QAction::triggered, [this]() {
+		QString path = QFileDialog::getSaveFileName(
+			this, "Export OBJ", "", "Wavefront OBJ (*.obj)");
+		if (!path.isEmpty())
+			TerrainExporter::exportOBJ(ui->terrain->mesh(), path);
+		});
 
 	// DOCK PANEL
 

@@ -7,14 +7,14 @@
     <x>0</x>
     <y>0</y>
     <width>925</width>
-    <height>755</height>
+    <height>783</height>
    </rect>
   </property>
   <property name="windowTitle">
    <string>SurfaceVisualizer</string>
   </property>
   <widget class="QWidget" name="centralWidget">
-   <layout class="QHBoxLayout" name="horizontalLayout">
+   <layout class="QVBoxLayout" name="verticalLayout">
     <item>
      <widget class="TerrainView" name="terrain" native="true"/>
     </item>
@@ -39,9 +39,17 @@
      </property>
      <addaction name="actionMinsk"/>
     </widget>
+    <widget class="QMenu" name="menuExport">
+     <property name="title">
+      <string>Export</string>
+     </property>
+     <addaction name="actionScreenshot"/>
+     <addaction name="actionOBJ"/>
+    </widget>
     <addaction name="actionOpen"/>
     <addaction name="menuSamples"/>
     <addaction name="actionReload"/>
+    <addaction name="menuExport"/>
     <addaction name="actionExit"/>
    </widget>
    <widget class="QMenu" name="menuView">
@@ -50,6 +58,7 @@
     </property>
     <addaction name="actionToggle_Parameter_Panel"/>
     <addaction name="actionFullscreen"/>
+    <addaction name="actionStatistics"/>
    </widget>
    <widget class="QMenu" name="menuTerrain">
     <property name="title">
@@ -93,369 +102,441 @@
     <number>1</number>
    </attribute>
    <widget class="QWidget" name="dockWidgetContents">
-    <layout class="QFormLayout" name="formLayout_2">
-     <item row="0" column="0" colspan="2">
-      <widget class="QLabel" name="label">
-       <property name="font">
-        <font>
-         <pointsize>9</pointsize>
-        </font>
-       </property>
-       <property name="text">
-        <string>Terrrain</string>
-       </property>
-       <property name="alignment">
-        <set>Qt::AlignmentFlag::AlignCenter</set>
-       </property>
-      </widget>
-     </item>
-     <item row="1" column="0">
-      <widget class="QLabel" name="label_2">
-       <property name="text">
-        <string>LOD</string>
-       </property>
-      </widget>
-     </item>
-     <item row="1" column="1">
-      <widget class="QSlider" name="lodSettings">
-       <property name="maximum">
-        <number>5</number>
-       </property>
-       <property name="orientation">
-        <enum>Qt::Orientation::Horizontal</enum>
-       </property>
-       <property name="tickPosition">
-        <enum>QSlider::TickPosition::TicksBothSides</enum>
-       </property>
-      </widget>
-     </item>
-     <item row="2" column="0">
-      <widget class="QLabel" name="label_3">
-       <property name="text">
-        <string>Vertical Scale</string>
-       </property>
-      </widget>
-     </item>
-     <item row="2" column="1">
-      <widget class="QDoubleSpinBox" name="vercticalScaleSetting">
-       <property name="minimum">
-        <double>1.000000000000000</double>
-       </property>
-       <property name="maximum">
-        <double>20.000000000000000</double>
-       </property>
-      </widget>
-     </item>
-     <item row="3" column="0">
-      <widget class="QLabel" name="label_4">
-       <property name="text">
-        <string>Smooth</string>
-       </property>
-      </widget>
-     </item>
-     <item row="3" column="1">
-      <widget class="QCheckBox" name="smothSetting">
-       <property name="text">
-        <string>Enable</string>
-       </property>
-      </widget>
-     </item>
-     <item row="4" column="0">
-      <widget class="QLabel" name="label_5">
-       <property name="text">
-        <string>Iterations</string>
-       </property>
-      </widget>
-     </item>
-     <item row="4" column="1">
-      <widget class="QSpinBox" name="smoothIteration">
-       <property name="enabled">
-        <bool>false</bool>
-       </property>
-       <property name="maximum">
-        <number>20</number>
-       </property>
-      </widget>
-     </item>
-     <item row="14" column="0" colspan="2">
-      <widget class="QLabel" name="label_6">
-       <property name="font">
-        <font>
-         <pointsize>9</pointsize>
-        </font>
-       </property>
-       <property name="text">
-        <string>Camera</string>
-       </property>
-       <property name="alignment">
-        <set>Qt::AlignmentFlag::AlignCenter</set>
-       </property>
-      </widget>
-     </item>
-     <item row="15" column="0">
-      <widget class="QLabel" name="label_7">
-       <property name="text">
-        <string>FOV</string>
-       </property>
-      </widget>
-     </item>
-     <item row="15" column="1">
-      <widget class="QDoubleSpinBox" name="fovSetting">
-       <property name="wrapping">
-        <bool>false</bool>
-       </property>
-       <property name="buttonSymbols">
-        <enum>QAbstractSpinBox::ButtonSymbols::UpDownArrows</enum>
-       </property>
-       <property name="minimum">
-        <double>10.000000000000000</double>
-       </property>
-       <property name="maximum">
-        <double>120.000000000000000</double>
-       </property>
-       <property name="value">
-        <double>45.000000000000000</double>
-       </property>
-      </widget>
-     </item>
-     <item row="16" column="0">
-      <widget class="QLabel" name="label_8">
-       <property name="text">
-        <string>Move Speed</string>
-       </property>
-      </widget>
-     </item>
-     <item row="16" column="1">
-      <widget class="QDoubleSpinBox" name="moveSpeedSetting">
-       <property name="minimum">
-        <double>10.000000000000000</double>
-       </property>
-       <property name="maximum">
-        <double>5000.000000000000000</double>
-       </property>
-       <property name="singleStep">
-        <double>50.000000000000000</double>
-       </property>
-       <property name="value">
-        <double>500.000000000000000</double>
-       </property>
-      </widget>
-     </item>
-     <item row="17" column="0">
-      <widget class="QLabel" name="label_9">
-       <property name="text">
-        <string>Look Speed</string>
-       </property>
-      </widget>
-     </item>
-     <item row="17" column="1">
-      <widget class="QDoubleSpinBox" name="lookSpeedSetting">
-       <property name="minimum">
-        <double>10.000000000000000</double>
-       </property>
-       <property name="maximum">
-        <double>1000.000000000000000</double>
-       </property>
-       <property name="value">
-        <double>180.000000000000000</double>
-       </property>
-      </widget>
-     </item>
-     <item row="18" column="0" colspan="2">
-      <widget class="QPushButton" name="resetCameraButton">
-       <property name="text">
-        <string>Reset Camera</string>
-       </property>
-      </widget>
-     </item>
-     <item row="19" column="0" colspan="2">
-      <widget class="QLabel" name="label_10">
-       <property name="font">
-        <font>
-         <pointsize>12</pointsize>
-        </font>
-       </property>
-       <property name="text">
-        <string>View</string>
-       </property>
-       <property name="alignment">
-        <set>Qt::AlignmentFlag::AlignCenter</set>
-       </property>
-      </widget>
-     </item>
-     <item row="20" column="0">
-      <widget class="QLabel" name="label_11">
-       <property name="text">
-        <string>Wireframe</string>
-       </property>
-      </widget>
-     </item>
-     <item row="20" column="1">
-      <widget class="QCheckBox" name="wireFrameDisplaySetting">
-       <property name="text">
-        <string>Enabled</string>
-       </property>
-      </widget>
-     </item>
-     <item row="21" column="0">
-      <widget class="QLabel" name="label_12">
-       <property name="text">
-        <string>Normals</string>
-       </property>
-      </widget>
-     </item>
-     <item row="21" column="1">
-      <widget class="QCheckBox" name="normalsDisplaySetting">
-       <property name="text">
-        <string>Enabled</string>
-       </property>
-      </widget>
-     </item>
-     <item row="24" column="0" colspan="2">
-      <widget class="QLabel" name="label_13">
-       <property name="font">
-        <font>
-         <pointsize>9</pointsize>
-        </font>
-       </property>
-       <property name="text">
-        <string>Preview</string>
-       </property>
-       <property name="alignment">
-        <set>Qt::AlignmentFlag::AlignCenter</set>
-       </property>
-      </widget>
-     </item>
-     <item row="25" column="0">
-      <widget class="QLabel" name="label_14">
-       <property name="text">
-        <string>Render Mode</string>
-       </property>
-      </widget>
-     </item>
-     <item row="25" column="1">
-      <widget class="QComboBox" name="renderModeSetting">
-       <item>
-        <property name="text">
-         <string>Color</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>Hellshade</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>Color And Hellshade</string>
-        </property>
-       </item>
-      </widget>
-     </item>
-     <item row="26" column="0" colspan="2">
-      <widget class="QLabel" name="renderPreview">
-       <property name="text">
-        <string notr="true"/>
-       </property>
-      </widget>
-     </item>
-     <item row="5" column="0" colspan="2">
-      <widget class="QLabel" name="label_16">
-       <property name="text">
-        <string>Elevation Mode</string>
-       </property>
-       <property name="alignment">
-        <set>Qt::AlignmentFlag::AlignCenter</set>
-       </property>
-      </widget>
-     </item>
-     <item row="6" column="0" colspan="2">
-      <widget class="QRadioButton" name="elevation_Absolute">
-       <property name="text">
-        <string>Absolute</string>
-       </property>
-       <attribute name="buttonGroup">
-        <string notr="true">elevationMode</string>
-       </attribute>
-      </widget>
-     </item>
-     <item row="7" column="0" colspan="2">
-      <widget class="QRadioButton" name="elevation_Relative">
-       <property name="text">
-        <string>Relative</string>
-       </property>
-       <property name="checked">
+    <layout class="QVBoxLayout" name="dockLayout">
+     <property name="spacing">
+      <number>0</number>
+     </property>
+     <property name="margin" stdset="0">
+      <number>0</number>
+     </property>
+     <item>
+      <widget class="QScrollArea" name="scrollArea">
+       <property name="widgetResizable">
         <bool>true</bool>
        </property>
-       <attribute name="buttonGroup">
-        <string notr="true">elevationMode</string>
-       </attribute>
-      </widget>
-     </item>
-     <item row="9" column="0" colspan="2">
-      <widget class="QLabel" name="label_15">
-       <property name="font">
-        <font/>
-       </property>
-       <property name="text">
-        <string>Color Mode</string>
-       </property>
-       <property name="alignment">
-        <set>Qt::AlignmentFlag::AlignCenter</set>
-       </property>
-      </widget>
-     </item>
-     <item row="10" column="0" colspan="2">
-      <widget class="QRadioButton" name="mode_Grayscale">
-       <property name="text">
-        <string>Grayscale</string>
-       </property>
-       <attribute name="buttonGroup">
-        <string notr="true">colorMode</string>
-       </attribute>
-      </widget>
-     </item>
-     <item row="11" column="0" colspan="2">
-      <widget class="QRadioButton" name="mode_Terrain">
-       <property name="text">
-        <string>Terrain</string>
-       </property>
-       <property name="checked">
-        <bool>true</bool>
-       </property>
-       <attribute name="buttonGroup">
-        <string notr="true">colorMode</string>
-       </attribute>
-      </widget>
-     </item>
-     <item row="12" column="0" colspan="2">
-      <widget class="QRadioButton" name="mode_Atlas">
-       <property name="text">
-        <string>Atlas</string>
-       </property>
-       <attribute name="buttonGroup">
-        <string notr="true">colorMode</string>
-       </attribute>
-      </widget>
-     </item>
-     <item row="13" column="0" colspan="2">
-      <widget class="QRadioButton" name="mode_Hypsometric">
-       <property name="text">
-        <string>Hypsometric</string>
-       </property>
-       <attribute name="buttonGroup">
-        <string notr="true">colorMode</string>
-       </attribute>
-      </widget>
-     </item>
-     <item row="8" column="0">
-      <widget class="QRadioButton" name="elevation_Texture">
-       <property name="text">
-        <string>Texture</string>
-       </property>
-       <attribute name="buttonGroup">
-        <string notr="true">elevationMode</string>
-       </attribute>
+       <widget class="QWidget" name="scrollAreaWidgetContents">
+        <property name="geometry">
+         <rect>
+          <x>0</x>
+          <y>-46</y>
+          <width>234</width>
+          <height>735</height>
+         </rect>
+        </property>
+        <layout class="QFormLayout" name="formLayout">
+         <item row="0" column="0" colspan="2">
+          <widget class="QLabel" name="label">
+           <property name="font">
+            <font>
+             <pointsize>9</pointsize>
+            </font>
+           </property>
+           <property name="text">
+            <string>Terrrain</string>
+           </property>
+           <property name="alignment">
+            <set>Qt::AlignmentFlag::AlignCenter</set>
+           </property>
+          </widget>
+         </item>
+         <item row="1" column="0">
+          <widget class="QLabel" name="label_2">
+           <property name="text">
+            <string>LOD</string>
+           </property>
+          </widget>
+         </item>
+         <item row="1" column="1">
+          <widget class="QSlider" name="lodSettings">
+           <property name="maximum">
+            <number>5</number>
+           </property>
+           <property name="orientation">
+            <enum>Qt::Orientation::Horizontal</enum>
+           </property>
+           <property name="tickPosition">
+            <enum>QSlider::TickPosition::TicksBothSides</enum>
+           </property>
+          </widget>
+         </item>
+         <item row="2" column="0">
+          <widget class="QLabel" name="label_3">
+           <property name="text">
+            <string>Vertical Scale</string>
+           </property>
+          </widget>
+         </item>
+         <item row="2" column="1">
+          <widget class="QDoubleSpinBox" name="vercticalScaleSetting">
+           <property name="minimum">
+            <double>1.000000000000000</double>
+           </property>
+           <property name="maximum">
+            <double>20.000000000000000</double>
+           </property>
+          </widget>
+         </item>
+         <item row="3" column="0">
+          <widget class="QLabel" name="label_4">
+           <property name="text">
+            <string>Smooth</string>
+           </property>
+          </widget>
+         </item>
+         <item row="3" column="1">
+          <widget class="QCheckBox" name="smothSetting">
+           <property name="text">
+            <string>Enable</string>
+           </property>
+          </widget>
+         </item>
+         <item row="4" column="0">
+          <widget class="QLabel" name="label_5">
+           <property name="text">
+            <string>Iterations</string>
+           </property>
+          </widget>
+         </item>
+         <item row="4" column="1">
+          <widget class="QSpinBox" name="smoothIteration">
+           <property name="enabled">
+            <bool>false</bool>
+           </property>
+           <property name="maximum">
+            <number>20</number>
+           </property>
+          </widget>
+         </item>
+         <item row="5" column="0" colspan="2">
+          <widget class="QLabel" name="label_16">
+           <property name="text">
+            <string>Elevation Mode</string>
+           </property>
+           <property name="alignment">
+            <set>Qt::AlignmentFlag::AlignCenter</set>
+           </property>
+          </widget>
+         </item>
+         <item row="6" column="0" colspan="2">
+          <widget class="QRadioButton" name="elevation_Absolute">
+           <property name="text">
+            <string>Absolute</string>
+           </property>
+           <attribute name="buttonGroup">
+            <string notr="true">elevationMode</string>
+           </attribute>
+          </widget>
+         </item>
+         <item row="7" column="0" colspan="2">
+          <widget class="QRadioButton" name="elevation_Relative">
+           <property name="text">
+            <string>Relative</string>
+           </property>
+           <property name="checked">
+            <bool>true</bool>
+           </property>
+           <attribute name="buttonGroup">
+            <string notr="true">elevationMode</string>
+           </attribute>
+          </widget>
+         </item>
+         <item row="8" column="0">
+          <widget class="QRadioButton" name="elevation_Texture">
+           <property name="text">
+            <string>Texture</string>
+           </property>
+           <attribute name="buttonGroup">
+            <string notr="true">elevationMode</string>
+           </attribute>
+          </widget>
+         </item>
+         <item row="9" column="0" colspan="2">
+          <widget class="QLabel" name="label_15">
+           <property name="font">
+            <font/>
+           </property>
+           <property name="text">
+            <string>Color Mode</string>
+           </property>
+           <property name="alignment">
+            <set>Qt::AlignmentFlag::AlignCenter</set>
+           </property>
+          </widget>
+         </item>
+         <item row="10" column="0" colspan="2">
+          <widget class="QRadioButton" name="mode_Grayscale">
+           <property name="text">
+            <string>Grayscale</string>
+           </property>
+           <attribute name="buttonGroup">
+            <string notr="true">colorMode</string>
+           </attribute>
+          </widget>
+         </item>
+         <item row="11" column="0" colspan="2">
+          <widget class="QRadioButton" name="mode_Terrain">
+           <property name="text">
+            <string>Terrain</string>
+           </property>
+           <property name="checked">
+            <bool>true</bool>
+           </property>
+           <attribute name="buttonGroup">
+            <string notr="true">colorMode</string>
+           </attribute>
+          </widget>
+         </item>
+         <item row="12" column="0" colspan="2">
+          <widget class="QRadioButton" name="mode_Atlas">
+           <property name="text">
+            <string>Atlas</string>
+           </property>
+           <attribute name="buttonGroup">
+            <string notr="true">colorMode</string>
+           </attribute>
+          </widget>
+         </item>
+         <item row="13" column="0" colspan="2">
+          <widget class="QRadioButton" name="mode_Hypsometric">
+           <property name="text">
+            <string>Hypsometric</string>
+           </property>
+           <attribute name="buttonGroup">
+            <string notr="true">colorMode</string>
+           </attribute>
+          </widget>
+         </item>
+         <item row="19" column="0" colspan="2">
+          <widget class="QLabel" name="label_6">
+           <property name="font">
+            <font>
+             <pointsize>9</pointsize>
+            </font>
+           </property>
+           <property name="text">
+            <string>Camera</string>
+           </property>
+           <property name="alignment">
+            <set>Qt::AlignmentFlag::AlignCenter</set>
+           </property>
+          </widget>
+         </item>
+         <item row="20" column="0">
+          <widget class="QLabel" name="label_7">
+           <property name="text">
+            <string>FOV</string>
+           </property>
+          </widget>
+         </item>
+         <item row="20" column="1">
+          <widget class="QDoubleSpinBox" name="fovSetting">
+           <property name="wrapping">
+            <bool>false</bool>
+           </property>
+           <property name="buttonSymbols">
+            <enum>QAbstractSpinBox::ButtonSymbols::UpDownArrows</enum>
+           </property>
+           <property name="minimum">
+            <double>10.000000000000000</double>
+           </property>
+           <property name="maximum">
+            <double>120.000000000000000</double>
+           </property>
+           <property name="value">
+            <double>45.000000000000000</double>
+           </property>
+          </widget>
+         </item>
+         <item row="21" column="0">
+          <widget class="QLabel" name="label_8">
+           <property name="text">
+            <string>Move Speed</string>
+           </property>
+          </widget>
+         </item>
+         <item row="21" column="1">
+          <widget class="QDoubleSpinBox" name="moveSpeedSetting">
+           <property name="minimum">
+            <double>10.000000000000000</double>
+           </property>
+           <property name="maximum">
+            <double>5000.000000000000000</double>
+           </property>
+           <property name="singleStep">
+            <double>50.000000000000000</double>
+           </property>
+           <property name="value">
+            <double>500.000000000000000</double>
+           </property>
+          </widget>
+         </item>
+         <item row="22" column="0">
+          <widget class="QLabel" name="label_9">
+           <property name="text">
+            <string>Look Speed</string>
+           </property>
+          </widget>
+         </item>
+         <item row="22" column="1">
+          <widget class="QDoubleSpinBox" name="lookSpeedSetting">
+           <property name="minimum">
+            <double>10.000000000000000</double>
+           </property>
+           <property name="maximum">
+            <double>1000.000000000000000</double>
+           </property>
+           <property name="value">
+            <double>180.000000000000000</double>
+           </property>
+          </widget>
+         </item>
+         <item row="23" column="0" colspan="2">
+          <widget class="QPushButton" name="resetCameraButton">
+           <property name="text">
+            <string>Reset Camera</string>
+           </property>
+          </widget>
+         </item>
+         <item row="24" column="0" colspan="2">
+          <widget class="QLabel" name="label_13">
+           <property name="font">
+            <font>
+             <pointsize>9</pointsize>
+            </font>
+           </property>
+           <property name="text">
+            <string>Preview</string>
+           </property>
+           <property name="alignment">
+            <set>Qt::AlignmentFlag::AlignCenter</set>
+           </property>
+          </widget>
+         </item>
+         <item row="25" column="0">
+          <widget class="QLabel" name="label_14">
+           <property name="text">
+            <string>Render Mode</string>
+           </property>
+          </widget>
+         </item>
+         <item row="25" column="1">
+          <widget class="QComboBox" name="renderModeSetting">
+           <item>
+            <property name="text">
+             <string>Color</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Hellshade</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Color And Hellshade</string>
+            </property>
+           </item>
+          </widget>
+         </item>
+         <item row="26" column="0" colspan="2">
+          <widget class="QLabel" name="renderPreview">
+           <property name="text">
+            <string notr="true"/>
+           </property>
+          </widget>
+         </item>
+         <item row="14" column="0" colspan="2">
+          <widget class="QLabel" name="label_10">
+           <property name="text">
+            <string>Sun</string>
+           </property>
+           <property name="alignment">
+            <set>Qt::AlignmentFlag::AlignCenter</set>
+           </property>
+          </widget>
+         </item>
+         <item row="15" column="0">
+          <widget class="QLabel" name="label_11">
+           <property name="text">
+            <string>Mode</string>
+           </property>
+          </widget>
+         </item>
+         <item row="15" column="1">
+          <widget class="QComboBox" name="sunModeSetting">
+           <item>
+            <property name="text">
+             <string>Fixed</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Manual</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>System</string>
+            </property>
+           </item>
+          </widget>
+         </item>
+         <item row="16" column="0">
+          <widget class="QLabel" name="time_Label">
+           <property name="text">
+            <string>Time</string>
+           </property>
+          </widget>
+         </item>
+         <item row="16" column="1">
+          <widget class="QTimeEdit" name="sunTimeSetting">
+           <property name="enabled">
+            <bool>false</bool>
+           </property>
+          </widget>
+         </item>
+         <item row="17" column="0">
+          <widget class="QLabel" name="azimuth_Label">
+           <property name="text">
+            <string>Azimuth</string>
+           </property>
+          </widget>
+         </item>
+         <item row="18" column="0">
+          <widget class="QLabel" name="altitude_Label">
+           <property name="text">
+            <string>Altitude</string>
+           </property>
+          </widget>
+         </item>
+         <item row="17" column="1">
+          <widget class="QSlider" name="sunAzimuthSetting">
+           <property name="maximum">
+            <number>360</number>
+           </property>
+           <property name="singleStep">
+            <number>10</number>
+           </property>
+           <property name="orientation">
+            <enum>Qt::Orientation::Horizontal</enum>
+           </property>
+          </widget>
+         </item>
+         <item row="18" column="1">
+          <widget class="QSlider" name="sunAltitudeSetting">
+           <property name="maximum">
+            <number>90</number>
+           </property>
+           <property name="singleStep">
+            <number>5</number>
+           </property>
+           <property name="orientation">
+            <enum>Qt::Orientation::Horizontal</enum>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
       </widget>
      </item>
     </layout>
@@ -539,6 +620,21 @@
   <action name="actionMinsk">
    <property name="text">
     <string>Minsk</string>
+   </property>
+  </action>
+  <action name="actionStatistics">
+   <property name="text">
+    <string>Statistics</string>
+   </property>
+  </action>
+  <action name="actionScreenshot">
+   <property name="text">
+    <string>Screenshot</string>
+   </property>
+  </action>
+  <action name="actionOBJ">
+   <property name="text">
+    <string>OBJ</string>
    </property>
   </action>
  </widget>

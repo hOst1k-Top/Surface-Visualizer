@@ -1,6 +1,6 @@
 #include "TerrainGeometryBuilder.h"
 
-Qt3DCore::QGeometry* Core::Visualization::TerrainGeometryBuilder::build(const Core::Visualization::TerrainMesh& mesh, Qt3DCore::QNode* parent)
+Qt3DCore::QGeometry* Core::Visualization::TerrainGeometryBuilder::build(const Core::Visualization::TerrainMesh& mesh, Qt3DCore::QNode* parent, Qt3DCore::QBuffer** outVertexBuffer)
 {
     const auto& vertices = mesh.vertices();
     const auto& indices = mesh.indices();
@@ -11,6 +11,9 @@ Qt3DCore::QGeometry* Core::Visualization::TerrainGeometryBuilder::build(const Co
 
     auto* vertexBuffer = new Qt3DCore::QBuffer(parent);
     vertexBuffer->setData(vertexData);
+
+    if (outVertexBuffer)
+        *outVertexBuffer = vertexBuffer;
 
     QByteArray indexData;
     indexData.resize(indices.size() * sizeof(unsigned int));

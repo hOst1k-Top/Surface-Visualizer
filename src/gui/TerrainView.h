@@ -1,11 +1,15 @@
 #pragma once
 
 #include <memory>
+#include <QDirectionalLight>
 #include <QWidget>
 #include <QVBoxLayout>
 #include <QUrl>
 #include <QTimer>
 #include <QDir>
+#include <QDragEnterEvent>
+#include <QDropEvent>
+#include <QMimeData>
 
 #include <Qt3DExtras/Qt3DWindow>
 #include <Qt3DExtras/QOrbitCameraController>
@@ -44,6 +48,12 @@ public:
     ~TerrainView();
 
     void setElevationData(std::weak_ptr<Core::Data::ElevationData> data);
+    void saveScreenshot(const QString& path);
+
+    Core::Visualization::TerrainMesh* mesh()
+    {
+        return m_mesh.get();
+    }
 
 public slots:
     void setFOV(double fieldOfView);
@@ -61,27 +71,38 @@ public slots:
     void setTopView();
     void setColorScheme(Enums::ColorScheme scheme);
     void setColorMode(Enums::ColorMode mode);
+    void setSunDirection(float azimuth, float altitude);
 
 signals:
     void elevationUpdated();
+    void fileDropped(QString);
+
+protected:
+    bool eventFilter(QObject* obj, QEvent* event) override;
 
 private:
     void buildScene();
     void clearScene();
+    void updateVertexBuffer();
+    Qt3DCore::QComponent* createMaterial();
 
 private:
-    float m_verticalScale = 0, maxDim = 0.0;
-    int m_smoothIteration, m_lodLevel = 1;
-    bool isSmoothing;
+    float m_verticalScale = 1.0f, maxDim = 0.0;
+    int m_smoothIteration = 2, m_lodLevel = 1;
+    bool isSmoothing = false;
     std::weak_ptr<Core::Data::ElevationData> m_data;
-    Enums::ColorMode m_colorMode;
-    Enums::ColorScheme m_colorScheme;
+    std::unique_ptr<Core::Visualization::TerrainMesh> m_mesh;
+    Enums::ColorMode m_colorMode = Enums::ColorMode::Relative;
+    Enums::ColorScheme m_colorScheme = Enums::ColorScheme::Terrain;
 
     Qt3DExtras::Qt3DWindow* m_view = nullptr;
     QWidget* m_container = nullptr;
 
     Qt3DCore::QEntity* m_rootEntity = nullptr;
     Qt3DCore::QEntity* m_terrainEntity = nullptr;
+
+    Qt3DCore::QBuffer* m_vertexBuffer = nullptr;
+    Qt3DRender::QDirectionalLight* m_light = nullptr;
 
     Qt3DExtras::QOrbitCameraController* m_cameraController = nullptr;
     
